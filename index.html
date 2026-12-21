@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research Computer Academy — Fees Management (v7 Cloud)</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    header .sub {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, .btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid #475569; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .container {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: #f8fafc; color: #334155; font-weight: 600; }
+    input, select {
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      width: 100%;
+    }
+    .badge-on {
+      background: #dcfce7;
+      color: #166534;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-off {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 18px; }
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- RCA PIN Lock Overlay -->
+  <div id="rcaPinLock" style="position:fixed;inset:0;z-index:999999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif;">
+    <div style="width:100%;max-width:360px;background:#ffffff;border-radius:16px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,0.35);text-align:center;">
+      <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#2563eb;text-transform:uppercase;">Research Computer Academy</div>
+      <h2 style="margin:6px 0 4px;font-size:20px;color:#0f172a;">Fees Software Lock</h2>
+      <p style="margin:0 0 18px;font-size:13px;color:#475569;">Access sathi 4-digit PIN taka</p>
+
+      <input
+        id="rcaPinInput"
+        type="password"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="••••"
+        autocomplete="off"
+        style="width:100%;box-sizing:border-box;font-size:24px;letter-spacing:10px;text-align:center;padding:12px;border:2px solid #cbd5e1;border-radius:10px;outline:none;margin-bottom:12px;"
+      />
+
+      <button
+        id="rcaPinBtn"
+        type="button"
+        style="width:100%;padding:12px;border:none;border-radius:10px;background:#1d4ed8;color:#fff;font-size:15px;font-weight:600;cursor:pointer;"
+      >
+        Unlock Software
+      </button>
+
+      <div id="rcaPinMsg" style="min-height:20px;margin-top:10px;font-size:13px;color:#dc2626;font-weight:500;"></div>
+
+      <button
+        id="rcaResetLinkBtn"
+        type="button"
+        style="margin-top:10px;background:none;border:none;color:#64748b;font-size:12px;text-decoration:underline;cursor:pointer;padding:4px 8px;"
+      >
+        PIN Visarla? / Reset PIN
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header>
+    <div>
+      <h1>Research Computer Academy</h1>
+      <div class="sub">Fees Management Software — v7 Cloud (Ketkale Nagar, Ichalkaranji)</div>
+    </div>
+    <div class="header-actions">
+      <span id="cloudStatusBadge" class="badge-off">☁️ Cloud Sync: OFF</span>
+      <button class="btn-outline" onclick="openCloudModal()">☁️ Cloud Sync</button>
+      <button class="btn-outline" onclick="openPinSettingsModal()">🔑 Reset PIN</button>
+      <button class="btn-danger" onclick="lockSoftware()">🔒 Lock</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="grid-3">
+      <div class="card">
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value" id="statStudents">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Total Collected (₹)</div>
+        <div class="stat-value" style="color:var(--success);" id="statPaid">₹0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Total Pending (₹)</div>
+        <div class="stat-value" style="color:var(--danger);" id="statPending">₹0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <h2 style="margin:0;font-size:16px;">Student List</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="searchBox" type="text" placeholder="Search name / course / mobile..." style="width:220px;" oninput="renderTable()" />
+          <button class="btn-primary" onclick="openAddStudent()">+ Add Student</button>
+          <button class="btn-light" onclick="exportBackupJson()">💾 Backup JSON</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Course</th>
+              <th>Mobile</th>
+              <th>Total (₹)</th>
+              <th>Paid (₹)</th>
+              <th>Pending (₹)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Modal -->
+  <div id="cloudModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>☁️ Google Sheets Cloud Sync</h3>
+      <p style="font-size:13px;color:#475569;margin-top:0;">Tumchya Google Apps Script Web App URL (<code>.../exec</code>) khali paste kara.</p>
+      <div class="form-row">
+        <label>Web App URL</label>
+        <input id="cloudUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div id="cloudModalMsg" style="font-size:13px;margin-bottom:10px;color:#475569;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="saveCloudUrl()">Save URL</button>
+        <button class="btn-success" onclick="pullFromCloud()">Load Data (Pull)</button>
+        <button class="btn-light" onclick="pushToCloud()">Save Data (Push)</button>
+        <button class="btn-danger" onclick="disconnectCloud()">Disconnect</button>
+        <button class="btn-light" onclick="closeModal('cloudModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Student Modal -->
+  <div id="studentModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>+ Add / Edit Student</h3>
+      <div class="form-row"><label>Student Name</label><input id="stName" type="text" placeholder="Full Name" /></div>
+      <div class="form-row"><label>Course</label><input id="stCourse" type="text" placeholder="e.g. Tally Prime + GST" /></div>
+      <div class="form-row"><label>Mobile</label><input id="stMobile" type="tel" placeholder="10-digit mobile" /></div>
+      <div class="form-row"><label>Total Fees (₹)</label><input id="stTotal" type="number" placeholder="0" /></div>
+      <div class="form-row"><label>Paid Fees (₹)</label><input id="stPaid" type="number" placeholder="0" /></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-light" onclick="closeModal('studentModal')">Cancel</button>
+        <button class="btn-primary" onclick="saveStudent()">Save Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Reset / Change Modal -->
+  <div id="pinSettingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>🔑 Reset / Change PIN</h3>
+      <p style="font-size:13px;color:#475569;margin-top:0;">Navin 4-digit PIN set kara (Default: <strong>2013</strong>).</p>
+      <div class="form-row">
+        <label>Current PIN (sadha PIN)</label>
+        <input id="oldPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" />
+      </div>
+      <div class="form-row">
+        <label>New PIN (navin PIN)</label>
+        <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" />
+      </div>
+      <div id="pinSettingsMsg" style="font-size:13px;margin-bottom:10px;color:#dc2626;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+        <button class="btn-danger" type="button" onclick="resetPinToDefault()">Reset to Default (2013)</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-light" type="button" onclick="closeModal('pinSettingsModal')">Cancel</button>
+          <button class="btn-primary" type="button" onclick="changeCustomPin()">Save New PIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PIN = "2013";
+    const PIN_STORAGE_KEY = "rca_app_pin_v1";
+    const SESSION_KEY = "rca_v7_unlocked_session";
+    const DATA_KEY = "rca_fees_students_v7";
+    const CLOUD_URL_KEY = "rca_cloud_sync_url_v7";
+
+    function getCurrentPin() {
+      return localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_PIN;
+    }
+
+    // ---- PIN LOCK LOGIC ----
+    (function () {
+      const MAX_TRIES = 5;
+      const LOCK_MS = 60 * 1000;
+
+      const lockEl = document.getElementById("rcaPinLock");
+      const inputEl = document.getElementById("rcaPinInput");
+      const btnEl = document.getElementById("rcaPinBtn");
+      const msgEl = document.getElementById("rcaPinMsg");
+      const resetLinkBtn = document.getElementById("rcaResetLinkBtn");
+
+      function setLocked(locked) {
+        lockEl.style.display = locked ? "flex" : "none";
+        document.documentElement.style.overflow = locked ? "hidden" : "";
+        Array.from(document.body.children).forEach((el) => {
+          if (el.id !== "rcaPinLock") {
+            el.style.visibility = locked ? "hidden" : "";
+          }
+        });
+      }
+
+      function getCooldownRemaining() {
+        const until = Number(localStorage.getItem("rca_pin_cooldown_until") || "0");
+        return Math.max(0, until - Date.now());
+      }
+
+      function verifyPin() {
+        const rem = getCooldownRemaining();
+        if (rem > 0) {
+          msgEl.textContent = `Khup chukiche prayatna! ${Math.ceil(rem / 1000)} sec thamba.`;
+          return;
+        }
+        const entered = (inputEl.value || "").trim();
+        if (entered === getCurrentPin()) {
+          localStorage.removeItem("rca_pin_fails");
+          localStorage.removeItem("rca_pin_cooldown_until");
+          sessionStorage.setItem(SESSION_KEY, "1");
+          msgEl.textContent = "";
+          setLocked(false);
+        } else {
+          const fails = Number(localStorage.getItem("rca_pin_fails") || "0") + 1;
+          localStorage.setItem("rca_pin_fails", String(fails));
+          inputEl.value = "";
+          inputEl.focus();
+          if (fails >= MAX_TRIES) {
+            localStorage.setItem("rca_pin_cooldown_until", String(Date.now() + LOCK_MS));
+            localStorage.setItem("rca_pin_fails", "0");
+            msgEl.textContent = "5 chukiche PIN! 1 minute sathi lock.";
+          } else {
+            msgEl.textContent = `Chukicha PIN (${fails}/${MAX_TRIES} prayatna).`;
+          }
+        }
+      }
+
+      resetLinkBtn.addEventListener("click", () => {
+        const ok = confirm("PIN default (2013) var reset karaycha ka?");
+        if (!ok) return;
+        localStorage.removeItem(PIN_STORAGE_KEY);
+        localStorage.removeItem("rca_pin_fails");
+        localStorage.removeItem("rca_pin_cooldown_until");
+        msgEl.style.color = "#16a34a";
+        msgEl.textContent = "PIN reset zala! Default PIN: 2013";
+        inputEl.value = "";
+        inputEl.focus();
+      });
+
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        setLocked(false);
+      } else {
+        setLocked(true);
+        setTimeout(() => inputEl.focus(), 50);
+      }
+
+      btnEl.addEventListener("click", verifyPin);
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") verifyPin();
+      });
+    })();
+
+    function lockSoftware() {
+      sessionStorage.removeItem(SESSION_KEY);
+      location.reload();
+    }
+
+    function openPinSettingsModal() {
+      document.getElementById("oldPinInput").value = "";
+      document.getElementById("newPinInput").value = "";
+      document.getElementById("pinSettingsMsg").textContent = "";
+      document.getElementById("pinSettingsModal").style.display = "flex";
+    }
+
+    function changeCustomPin() {
+      const oldPin = document.getElementById("oldPinInput").value.trim();
+      const newPin = document.getElementById("newPinInput").value.trim();
+      const msg = document.getElementById("pinSettingsMsg");
+
+      if (oldPin !== getCurrentPin()) {
+        msg.style.color = "#dc2626";
+        msg.textContent = "Sadha (Current) PIN chukicha ahe!";
+        return;
+      }
+      if (!/^\d{4,6}$/.test(newPin)) {
+        msg.style.color = "#dc2626";
+        msg.textContent = "Navin PIN 4 te 6 anki (digits) asava.";
+        return;
+      }
+      localStorage.setItem(PIN_STORAGE_KEY, newPin);
+      msg.style.color = "#16a34a";
+      msg.textContent = "PIN successfully badalla!";
+      setTimeout(() => closeModal("pinSettingsModal"), 900);
+    }
+
+    function resetPinToDefault() {
+      if (!confirm("PIN punha default (2013) var reset karaycha ka?")) return;
+      localStorage.removeItem(PIN_STORAGE_KEY);
+      const msg = document.getElementById("pinSettingsMsg");
+      msg.style.color = "#16a34a";
+      msg.textContent = "PIN reset zala! Default PIN: 2013";
+      setTimeout(() => closeModal("pinSettingsModal"), 900);
+    }
+
+    // ---- APP DATA & CLOUD SYNC ----
+    let students = JSON.parse(localStorage.getItem(DATA_KEY) || "[]");
+
+    function updateCloudBadge() {
+      const url = localStorage.getItem(CLOUD_URL_KEY) || "";
+      const badge = document.getElementById("cloudStatusBadge");
+      if (url) {
+        badge.className = "badge-on";
+        badge.textContent = "☁️ Cloud Sync: ON";
+      } else {
+        badge.className = "badge-off";
+        badge.textContent = "☁️ Cloud Sync: OFF";
+      }
+    }
+
+    function renderTable() {
+      const q = (document.getElementById("searchBox").value || "").toLowerCase();
+      const tbody = document.getElementById("studentTableBody");
+      tbody.innerHTML = "";
+      let totalPaid = 0;
+      let totalPending = 0;
+
+      const filtered = students.filter(s =>
+        (s.name || "").toLowerCase().includes(q) ||
+        (s.course || "").toLowerCase().includes(q) ||
+        (s.mobile || "").toLowerCase().includes(q)
+      );
+
+      students.forEach(s => {
+        const t = Number(s.totalFees || 0);
+        const p = Number(s.paid || 0);
+        totalPaid += p;
+        totalPending += Math.max(0, t - p);
+      });
+
+      document.getElementById("statStudents").textContent = students.length;
+      document.getElementById("statPaid").textContent = "₹" + totalPaid.toLocaleString("en-IN");
+      document.getElementById("statPending").textContent = "₹" + totalPending.toLocaleString("en-IN");
+
+      filtered.forEach((s, idx) => {
+        const t = Number(s.totalFees || 0);
+        const p = Number(s.paid || 0);
+        const pend = Math.max(0, t - p);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td><strong>${s.name || ""}</strong></td>
+          <td>${s.course || ""}</td>
+          <td>${s.mobile || ""}</td>
+          <td>₹${t.toLocaleString("en-IN")}</td>
+          <td style="color:var(--success);font-weight:600;">₹${p.toLocaleString("en-IN")}</td>
+          <td style="color:var(--danger);font-weight:600;">₹${pend.toLocaleString("en-IN")}</td>
+          <td><button class="btn-light" onclick="deleteStudent('${s.id}')">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openAddStudent() {
+      document.getElementById("stName").value = "";
+      document.getElementById("stCourse").value = "";
+      document.getElementById("stMobile").value = "";
+      document.getElementById("stTotal").value = "";
+      document.getElementById("stPaid").value = "";
+      document.getElementById("studentModal").style.display = "flex";
+    }
+
+    function saveStudent() {
+      const name = document.getElementById("stName").value.trim();
+      if (!name) return alert("Student name taka!");
+      students.push({
+        id: String(Date.now()),
+        name,
+        course: document.getElementById("stCourse").value.trim(),
+        mobile: document.getElementById("stMobile").value.trim(),
+        totalFees: Number(document.getElementById("stTotal").value || 0),
+        paid: Number(document.getElementById("stPaid").value || 0)
+      });
+      localStorage.setItem(DATA_KEY, JSON.stringify(students));
+      closeModal("studentModal");
+      renderTable();
+      pushToCloud(true);
+    }
+
+    function deleteStudent(id) {
+      if (!confirm("Ha student delete karaycha ka?")) return;
+      students = students.filter(s => s.id !== id);
+      localStorage.setItem(DATA_KEY, JSON.stringify(students));
+      renderTable();
+      pushToCloud(true);
+    }
+
+    function openCloudModal() {
+      document.getElementById("cloudUrlInput").value = localStorage.getItem(CLOUD_URL_KEY) || "";
+      document.getElementById("cloudModalMsg").textContent = "";
+      document.getElementById("cloudModal").style.display = "flex";
+    }
+
+    function saveCloudUrl() {
+      const url = document.getElementById("cloudUrlInput").value.trim();
+      localStorage.setItem(CLOUD_URL_KEY, url);
+      updateCloudBadge();
+      document.getElementById("cloudModalMsg").textContent = "URL save zala!";
+    }
+
+    function disconnectCloud() {
+      localStorage.removeItem(CLOUD_URL_KEY);
+      document.getElementById("cloudUrlInput").value = "";
+      updateCloudBadge();
+      document.getElementById("cloudModalMsg").textContent = "Cloud Sync disconnected (local data safe ahe).";
+    }
+
+    async function pushToCloud(silent = false) {
+      const url = localStorage.getItem(CLOUD_URL_KEY) || "";
+      if (!url) return;
+      const msg = document.getElementById("cloudModalMsg");
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ students })
+        });
+        if (!silent && msg) msg.textContent = "Data Google Sheet var pathavla (Push OK)!";
+      } catch (e) {
+        if (!silent && msg) msg.textContent = "Push error: " + e.message;
+      }
+    }
+
+    async function pullFromCloud() {
+      const url = localStorage.getItem(CLOUD_URL_KEY) || "";
+      const msg = document.getElementById("cloudModalMsg");
+      if (!url) { msg.textContent = "Pahile Web App URL save kara!"; return; }
+      msg.textContent = "Loading data from Sheet...";
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (Array.isArray(data.students)) {
+          students = data.students;
+          localStorage.setItem(DATA_KEY, JSON.stringify(students));
+          renderTable();
+          msg.textContent = `Loaded ${students.length} students successfully!`;
+        } else {
+          msg.textContent = "Sheet madhe students data sapadla nahi.";
+        }
+      } catch (e) {
+        msg.textContent = "Pull error: " + e.message;
+      }
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify({ students }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "RCA_Fees_Backup.json";
+      a.click();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    updateCloudBadge();
+    renderTable();
+  </script>
+</body>
+</html>
