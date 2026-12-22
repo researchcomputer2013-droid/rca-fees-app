@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RESEARCH COMPUTER ACADEMY — Fee Management Software v7 (Google Sheets Cloud Sync)</title>
+  <style>
+    :root {
+      --navy: #1f4e79;
+      --navy-dark: #163a5a;
+      --teal: #2e75b6;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #166534;
+      --green-bg: #dcfce7;
+      --amber: #854d0e;
+      --amber-bg: #fef9c3;
+      --red: #991b1b;
+      --red-bg: #fee2e2;
+      --gray-bg: #e2e8f0;
+      --gray: #475569;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      color: #fff; padding: 14px 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-logo-wrap {
+      background: #fff; border-radius: 10px; padding: 5px 10px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.4px; }
+    header p { margin: 3px 0 0; font-size: 12px; opacity: 0.92; }
+    .hdr-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    .btn {
+      border: none; border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+    }
+    .btn-light { background: #fff; color: var(--navy); }
+    .btn-light:hover { background: #e2e8f0; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-dark); }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-warn { background: #d97706; color: #fff; }
+    .btn-warn:hover { background: #b45309; }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-wa:hover { background: #15803d; }
+    .btn-edit { background: #0284c7; color: #fff; }
+    .btn-edit:hover { background: #0369a1; }
+    .btn-sm { padding: 4px 7px; font-size: 11px; border-radius: 6px; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 18px 20px; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 2px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
+    .tab {
+      padding: 8px 16px; border-radius: 8px 8px 0 0; cursor: pointer; font-weight: 600;
+      font-size: 13.5px; color: var(--muted); background: transparent; border: none;
+    }
+    .tab.active { background: var(--navy); color: #fff; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi {
+      background: var(--card); padding: 14px; border-radius: 12px;
+      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 5px; color: var(--navy); }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.red { color: var(--red); }
+    .kpi-val.amber { color: #b45309; }
+
+    .card {
+      background: var(--card); border-radius: 12px; border: 1px solid var(--border);
+      padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    input, select, textarea {
+      padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--teal); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      background: #f1f5f9; color: var(--navy); font-weight: 700; text-align: left;
+      padding: 9px 7px; border-bottom: 2px solid var(--border); white-space: nowrap;
+    }
+    td { padding: 7px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: #f8fafc; }
+    tr.row-overdue td { background: #fff1f2; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-paid { background: var(--green-bg); color: var(--green); }
+    .b-partial { background: var(--amber-bg); color: var(--amber); }
+    .b-pending { background: var(--red-bg); color: var(--red); }
+    .b-overdue { background: #991b1b; color: #fff; }
+    .b-noset { background: var(--gray-bg); color: var(--gray); }
+    .b-cancel { background: #f1f5f9; color: #64748b; text-decoration: line-through; }
+    .b-new { background: #dbeafe; color: #1e40af; }
+    .b-old { background: #e2e8f0; color: #334155; }
+    .b-d { background: #e0f2fe; color: #0369a1; }
+    .b-c { background: #fae8ff; color: #86198f; }
+
+    .chart-box { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .chart-row { display: grid; grid-template-columns: 115px 1fr 140px; align-items: center; gap: 10px; font-size: 12px; }
+    .bar-track { background: #e2e8f0; border-radius: 6px; height: 22px; overflow: hidden; display: flex; }
+    .bar-col { background: #16a34a; height: 100%; transition: width 0.3s; }
+    .bar-pen { background: #dc2626; height: 100%; transition: width 0.3s; }
+
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 600px; max-height: 92vh; overflow-y: auto;
+      padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal h3 { margin: 0 0 12px; color: var(--navy); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+    .bulk-list { max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+    .bulk-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px; border-bottom: 1px solid #f1f5f9; }
+    .bulk-item:last-child { border-bottom: none; }
+    .bulk-info { font-size: 12.5px; }
+    .bulk-sub { font-size: 11px; color: var(--muted); }
+
+    .receipt-box { border: 2px solid var(--navy); border-radius: 10px; padding: 16px; background: #fff; }
+    .receipt-hdr { display: flex; align-items: center; gap: 12px; border-bottom: 2px dashed #cbd5e1; padding-bottom: 10px; margin-bottom: 10px; }
+    .receipt-hdr-text { flex: 1; }
+    .receipt-hdr h2 { margin: 0; color: var(--navy); font-size: 17px; }
+    .receipt-hdr .meta { font-size: 11px; color: #475569; margin-top: 2px; line-height: 1.4; }
+    .receipt-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 12.5px; border-bottom: 1px solid #f1f5f9; }
+
+    .notice-bar {
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 8px 12px;
+      border-radius: 8px; font-size: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: fixed; left: 0; top: 0; width: 100%; padding: 16px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- RCA PIN Lock Overlay -->
+<div id="rcaPinLock" class="no-print" style="position:fixed;inset:0;z-index:999999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="width:100%;max-width:360px;background:#ffffff;border-radius:16px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,0.35);text-align:center;">
+    <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#1f4e79;text-transform:uppercase;">Research Computer Academy</div>
+    <h2 style="margin:6px 0 4px;font-size:20px;color:#0f172a;">Fees Software Lock</h2>
+    <p style="margin:0 0 18px;font-size:13px;color:#475569;">Access sathi 4-digit PIN taka</p>
+
+    <input
+      id="rcaPinInput"
+      type="password"
+      inputmode="numeric"
+      maxlength="6"
+      placeholder="••••"
+      autocomplete="off"
+      style="width:100%;box-sizing:border-box;font-size:24px;letter-spacing:10px;text-align:center;padding:12px;border:2px solid #cbd5e1;border-radius:10px;outline:none;margin-bottom:12px;"
+    />
+
+    <button
+      id="rcaPinBtn"
+      type="button"
+      style="width:100%;padding:12px;border:none;border-radius:10px;background:#1f4e79;color:#fff;font-size:15px;font-weight:600;cursor:pointer;"
+    >
+      Unlock Software
+    </button>
+
+    <div id="rcaPinMsg" style="min-height:20px;margin-top:10px;font-size:13px;color:#dc2626;font-weight:500;"></div>
+
+    <button
+      id="rcaResetLinkBtn"
+      type="button"
+      style="margin-top:10px;background:none;border:none;color:#64748b;font-size:12px;text-decoration:underline;cursor:pointer;padding:4px 8px;"
+    >
+      PIN Visarla? / Reset PIN
+    </button>
+  </div>
+</div>
+
+
+<header class="no-print">
+  <div class="brand">
+    <div class="brand-logo-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" width="68" height="40" role="img" aria-label="RESEARCH COMPUTER ACADEMY Logo">
+  <rect x="8" y="4" width="68" height="46" rx="8" fill="none" stroke="#1f4e79" stroke-width="4.5"/>
+  <path d="M10 46 C24 22, 52 10, 78 5 C54 17, 36 30, 24 48 Z" fill="#ea580c"/>
+  <path d="M32 48 C45 27, 62 15, 82 8 C64 20, 51 32, 43 48 Z" fill="#ea580c"/>
+  <polygon points="34,53 50,53 56,64 28,64" fill="#1f4e79"/>
+  <path d="M78 44 C98 34, 115 36, 112 50 C110 56, 102 60, 96 63 C106 54, 107 43, 78 48 Z" fill="#ea580c"/>
+</svg></div>
+    <div>
+      <h1>RESEARCH COMPUTER ACADEMY <span style="font-size:12px; background:#ea580c; padding:2px 7px; border-radius:6px; vertical-align:middle;">v7 CLOUD</span></h1>
+      <p>KETKALE NAGAR, LANE NO.3, NEAR MANERE HIGH SCHOOL, ICH. &nbsp;|&nbsp; Contact: 7385135231 / 8855878864</p>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <button class="btn btn-light" onclick="openAddModal()">+ Add Student</button>
+    <button class="btn btn-wa" onclick="openBulkModal()">💬 Bulk WhatsApp</button>
+    <button class="btn btn-light" onclick="openCloudModal()" id="cloudSyncBtn" title="Google Sheets Cloud Sync">☁️ Cloud Sync: <span id="cloudStatusDot">OFF</span></button>
+    <button class="btn btn-warn" onclick="exportJSON()">💾 Backup JSON</button>
+    <button class="btn btn-light" onclick="document.getElementById('importJsonInput').click()">📂 Restore JSON</button>
+    <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importJSON(event)" />
+    <button class="btn btn-success" onclick="exportCSV()">⬇ CSV/Excel</button>
+    <button class="btn btn-light" onclick="printReport()">🖨 Print Summary</button>
+    <button class="btn btn-light" onclick="openPinSettingsModal()" title="Change or Reset PIN">🔑 Reset PIN</button>
+    <button class="btn" style="background:#dc2626;color:#fff;" onclick="lockSoftware()" title="Lock Software">🔒 Lock</button>
+  </div>
+</header>
+
+<div class="container no-print">
+
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('students', this)">Students &amp; Fees</button>
+    <button class="tab" onclick="switchTab('ledger', this)">Installment Ledger</button>
+    <button class="tab" onclick="switchTab('dashboard', this)">Reports &amp; Charts (FY / Month / Date)</button>
+    <button class="tab" onclick="switchTab('settings', this)">Course Presets &amp; Settings</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-lbl">Active Students</div><div class="kpi-val" id="kpiTotalStudents">0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Expected Fees (₹)</div><div class="kpi-val" id="kpiExpected">₹0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Collected Fees (₹)</div><div class="kpi-val green" id="kpiCollected">₹0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Pending Fees (₹)</div><div class="kpi-val red" id="kpiPending">₹0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Overdue Students</div><div class="kpi-val amber" id="kpiOverdue">0</div></div>
+  </div>
+
+  <div id="tab-students" class="card">
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Search D-1/C-1, name, mobile, batch..." oninput="renderStudents()" style="min-width:210px;" />
+      <select id="seriesFilter" onchange="renderStudents()">
+        <option value="">All Series (D &amp; C)</option>
+        <option value="D">D-Series</option>
+        <option value="C">C-Series</option>
+      </select>
+      <select id="fyMainFilter" onchange="renderStudents(); updateKPIs();">
+        <option value="">All Financial Years</option>
+      </select>
+      <select id="courseFilter" onchange="renderStudents()"><option value="">All Courses</option></select>
+      <select id="typeFilter" onchange="renderStudents()">
+        <option value="">All Types</option>
+        <option value="New">New</option>
+        <option value="Old">Old</option>
+        <option value="Cancel">Cancel</option>
+      </select>
+      <select id="statusFilter" onchange="renderStudents()">
+        <option value="">All Status</option>
+        <option value="Paid">Paid</option>
+        <option value="Partial">Partial</option>
+        <option value="Pending">Pending</option>
+        <option value="Overdue">Overdue Only</option>
+        <option value="NotSet">Fees Not Set</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th><th>Student Name</th><th>Course</th><th>Batch</th><th>Mobile</th>
+            <th>Type</th><th>Admission / FY</th><th>Next Due</th>
+            <th class="num">Total Fees</th><th class="num">Paid</th><th class="num">Pending</th>
+            <th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-ledger" class="card" style="display:none;">
+    <div class="filters" style="justify-content:space-between;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <h3 style="margin:0; color:var(--navy);">All Installments / Payment Ledger</h3>
+        <input type="text" id="ledgerSearch" placeholder="Search Receipt No., Student..." oninput="renderLedger()" />
+        <select id="ledgerModeFilter" onchange="renderLedger()">
+          <option value="">All Modes</option>
+          <option value="Cash">Cash</option>
+          <option value="UPI">UPI</option>
+          <option value="Bank">Bank Transfer</option>
+          <option value="Cheque">Cheque</option>
+        </select>
+      </div>
+      <button class="btn btn-success btn-sm" onclick="exportLedgerCSV()">⬇ Export Ledger CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Receipt No.</th><th>Date</th><th>Student No.</th><th>Student Name</th>
+            <th>Course</th><th>Mode</th><th>Note / Ref</th><th class="num">Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-dashboard" class="card" style="display:none;">
+    <div class="filters" style="justify-content: space-between;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <h3 style="margin:0; color:var(--navy);">Reports &amp; Collection Chart</h3>
+        <button class="btn btn-primary btn-sm" id="btnRptFY" onclick="setReportMode('fy')">Financial Year-wise</button>
+        <button class="btn btn-outline btn-sm" id="btnRptMonth" onclick="setReportMode('month')">Month-wise</button>
+        <button class="btn btn-outline btn-sm" id="btnRptDate" onclick="setReportMode('date')">Date-wise</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <select id="rptFyFilter" onchange="renderDashboard()"><option value="">All Financial Years</option></select>
+        <label style="font-size:12px; color:var(--muted);">From:</label>
+        <input type="date" id="rptFromDate" onchange="renderDashboard()" />
+        <label style="font-size:12px; color:var(--muted);">To:</label>
+        <input type="date" id="rptToDate" onchange="renderDashboard()" />
+        <button class="btn btn-outline btn-sm" onclick="clearReportDates()">Clear</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th id="rptPeriodHeader">Financial Year</th>
+            <th class="num">Total</th><th class="num">New</th><th class="num">Old</th><th class="num">Cancel</th>
+            <th class="num">Expected (₹)</th><th class="num">Collected (₹)</th><th class="num">Pending (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="dashboardTableBody"></tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:20px;">
+      <h4 style="margin:0 0 6px; color:var(--navy);">Collected (Green) vs Pending (Red) Visual Chart</h4>
+      <div id="chartContainer" class="chart-box"></div>
+    </div>
+  </div>
+
+  <div id="tab-settings" class="card" style="display:none;">
+    <h3 style="margin-top:0; color:var(--navy);">Course Master (Default Fee Presets)</h3>
+    <p style="font-size:12.5px; color:var(--muted); margin-top:0;">Navin student add kartana Course nivadlyavar default fee automatic bharli jail.</p>
+    <div id="coursePresetList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:14px;"></div>
+    <button class="btn btn-primary" onclick="saveCoursePresets()">Save Fee Presets</button>
+  </div>
+</div>
+
+<!-- Add / Edit Student Modal -->
+<div class="modal-bg no-print" id="studentModal">
+  <div class="modal">
+    <h3 id="studentModalTitle">Add New Student</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Number Series</label>
+        <select id="formSeries" onchange="onSeriesChange()">
+          <option value="D">D-Series (e.g. D-1)</option>
+          <option value="C">C-Series (e.g. C-1)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Student No. (Unique Check)</label>
+        <input type="text" id="formStudentNo" placeholder="D-1 or C-1" />
+      </div>
+      <div class="form-group full">
+        <label>Student Name *</label>
+        <input type="text" id="formName" placeholder="Enter full name" />
+      </div>
+      <div class="form-group">
+        <label>Course (Auto-fills Fee)</label>
+        <select id="formCourse" onchange="onCourseSelect()"></select>
+      </div>
+      <div class="form-group full" id="customCourseWrap" style="display:none; background:#f0f9ff; border:1px solid #bae6fd; padding:10px; border-radius:8px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>New Course Name *</label>
+            <input type="text" id="customCourseName" placeholder="e.g. Graphic Design / Python" />
+          </div>
+          <div class="form-group">
+            <label>Course Fee (₹)</label>
+            <input type="number" id="customCourseFee" value="0" min="0" oninput="document.getElementById('formTotalFees').value = this.value || 0" />
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Batch Time</label>
+        <input type="text" id="formBatch" placeholder="e.g. 08.00 TO 9.00 AM" />
+      </div>
+      <div class="form-group">
+        <label>Mobile Number (10 digits)</label>
+        <input type="text" id="formMobile" maxlength="10" placeholder="10-digit mobile" />
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="formType">
+          <option value="New">New</option>
+          <option value="Old">Old</option>
+          <option value="Cancel">Cancel</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Admission Date</label>
+        <input type="date" id="formDate" />
+      </div>
+      <div class="form-group">
+        <label>Next Installment Due Date</label>
+        <input type="date" id="formDueDate" />
+      </div>
+      <div class="form-group full">
+        <label>Total Fees (₹)</label>
+        <input type="number" id="formTotalFees" value="0" min="0" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('studentModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStudentForm()">Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- Collect Fee Modal -->
+<div class="modal-bg no-print" id="payModal">
+  <div class="modal">
+    <h3>Collect Fee / Add Installment</h3>
+    <p id="payStudentInfo" style="font-size:13px; color:var(--muted); margin-top:0;"></p>
+    <div class="form-grid">
+      <div class="form-group"><label>Amount Received (₹) *</label><input type="number" id="payAmount" min="0" /></div>
+      <div class="form-group"><label>Payment Date</label><input type="date" id="payDate" /></div>
+      <div class="form-group">
+        <label>Payment Mode</label>
+        <select id="payMode">
+          <option value="Cash">Cash</option>
+          <option value="UPI">UPI (PhonePe/GPay)</option>
+          <option value="Bank">Bank Transfer</option>
+          <option value="Cheque">Cheque</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Next Due Date (Optional)</label><input type="date" id="payNextDue" /></div>
+      <div class="form-group"><label>Note / Transaction Ref</label><input type="text" id="payNote" placeholder="e.g. UPI ref / installment 1" /></div>
+      <div class="form-group"><label>Update Total Fees (Optional)</label><input type="number" id="payTotalFees" min="0" /></div>
+    </div>
+    <div style="margin-top:12px;">
+      <label style="font-size:12px; font-weight:700; color:var(--navy);">Previous Installments for this Student:</label>
+      <div id="studentPayHistory" style="max-height:130px; overflow-y:auto; font-size:12px; border:1px solid var(--border); border-radius:8px; padding:6px; margin-top:4px;"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('payModal')">Close</button>
+      <button class="btn btn-success" onclick="confirmPayment()">Save Installment &amp; Generate Receipt</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk WhatsApp Modal -->
+<div class="modal-bg no-print" id="bulkModal">
+  <div class="modal" style="max-width:620px;">
+    <h3>Bulk WhatsApp Reminders</h3>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="form-group">
+        <label>Target Group</label>
+        <select id="bulkFilter" onchange="renderBulkList()">
+          <option value="overdue">Overdue Students Only</option>
+          <option value="pending">Pending / Partial Fees</option>
+          <option value="active">All Active Students</option>
+          <option value="all">All Students</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Quick Template</label>
+        <select id="bulkTemplate" onchange="applyBulkTemplate()">
+          <option value="fee">Pending Fee Reminder</option>
+          <option value="overdue">Overdue Fee Reminder</option>
+          <option value="notice">General Academy Notice</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Message Template ({no}, {name}, {course}, {batch}, {pending}, {due})</label>
+        <textarea id="bulkMessage" rows="3" oninput="renderBulkList()"></textarea>
+      </div>
+    </div>
+    <div class="bulk-list" id="bulkList"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('bulkModal')">Close</button></div>
+  </div>
+</div>
+
+<!-- Receipt / Summary Print Modal -->
+<div class="modal-bg" id="receiptModal">
+  <div class="modal">
+    <div id="printArea">
+      <div class="receipt-box">
+        <div class="receipt-hdr">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" width="68" height="40" role="img" aria-label="RESEARCH COMPUTER ACADEMY Logo">
+  <rect x="8" y="4" width="68" height="46" rx="8" fill="none" stroke="#1f4e79" stroke-width="4.5"/>
+  <path d="M10 46 C24 22, 52 10, 78 5 C54 17, 36 30, 24 48 Z" fill="#ea580c"/>
+  <path d="M32 48 C45 27, 62 15, 82 8 C64 20, 51 32, 43 48 Z" fill="#ea580c"/>
+  <polygon points="34,53 50,53 56,64 28,64" fill="#1f4e79"/>
+  <path d="M78 44 C98 34, 115 36, 112 50 C110 56, 102 60, 96 63 C106 54, 107 43, 78 48 Z" fill="#ea580c"/>
+</svg>
+          <div class="receipt-hdr-text">
+            <h2>RESEARCH COMPUTER ACADEMY</h2>
+            <div class="meta">
+              KETKALE NAGAR, LANE NO.3, NEAR MANERE HIGH SCHOOL, ICH.<br/>
+              Contact: 7385135231 / 8855878864
+            </div>
+          </div>
+        </div>
+        <div id="receiptDetails"></div>
+      </div>
+    </div>
+    <div class="modal-actions no-print">
+      <button class="btn btn-outline" onclick="closeModal('receiptModal')">Close</button>
+      <a class="btn btn-wa" id="receiptWaBtn" target="_blank" style="display:none;">💬 Share on WhatsApp</a>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const INITIAL_DATA = [{"id": 1, "series": "D", "studentNo": "D-1", "name": "rajnandini sontakke", "course": "DOA", "batch": "07.00 TO 8.00 AM", "mobile": "8055141807", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 2, "series": "D", "studentNo": "D-2", "name": "pavita chavan", "course": "Auto CAD", "batch": "07.00 TO 8.00 AM", "mobile": "8421446556", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 3, "series": "D", "studentNo": "D-3", "name": "Alja Nadaf", "course": "CCC", "batch": "08.00 TO 9.00 AM", "mobile": "8149672267", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 4, "series": "D", "studentNo": "D-4", "name": "Bhaskar kurale", "course": "Coral", "batch": "08.00 TO 9.00 AM", "mobile": "9148846570", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 5, "series": "D", "studentNo": "D-5", "name": "Richa Yadav", "course": "Tally", "batch": "08.00 TO 9.00 AM", "mobile": "6386297582", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 5000, "paid": 0, "dueDate": "", "payments": []}, {"id": 6, "series": "D", "studentNo": "D-6", "name": "Ritika Sontakke", "course": "Tally", "batch": "08.00 TO 9.00 AM", "mobile": "6386297582", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 5000, "paid": 0, "dueDate": "", "payments": []}, {"id": 7, "series": "D", "studentNo": "D-7", "name": "Jyoti kamble", "course": "DOA", "batch": "08.00 TO 9.00 AM", "mobile": "9322171346", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 8600, "paid": 0, "dueDate": "", "payments": []}, {"id": 8, "series": "D", "studentNo": "D-8", "name": "Alfiya gavandi", "course": "DOA", "batch": "08.00 TO 9.00 AM", "mobile": "9529220849", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 8600, "paid": 0, "dueDate": "", "payments": []}, {"id": 9, "series": "D", "studentNo": "D-9", "name": "Rohan Yadav", "course": "DOA", "batch": "08.00 TO 9.00 AM", "mobile": "7666289177", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 10, "series": "D", "studentNo": "D-10", "name": "Sanika Chavan", "course": "CCC", "batch": "09.00 TO 10.00 AM", "mobile": "9975770447", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 11, "series": "D", "studentNo": "D-11", "name": "Raju Bhagate", "course": "Tally", "batch": "10.00 TO 12.00 AM", "mobile": "9156226688", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 1000, "paid": 0, "dueDate": "", "payments": []}, {"id": 12, "series": "D", "studentNo": "D-12", "name": "Shubhangi Gatane", "course": "DOA", "batch": "10.00 TO 12.00 AM", "mobile": "9765642037", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 13, "series": "D", "studentNo": "D-13", "name": "Poonam Pote", "course": "DOA", "batch": "10.00 TO 12.00 AM", "mobile": "9765642037", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 6600, "paid": 0, "dueDate": "", "payments": []}, {"id": 14, "series": "D", "studentNo": "D-14", "name": "Aishwarya Yadav", "course": "DOA", "batch": "10.00 TO 12.00 AM", "mobile": "7775816144", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 15, "series": "D", "studentNo": "D-15", "name": "Rekha kamble", "course": "DOA", "batch": "10.00 TO 12.00 AM", "mobile": "9309500422", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 3600, "paid": 0, "dueDate": "", "payments": []}, {"id": 16, "series": "D", "studentNo": "D-16", "name": "Nikita Ambolkar", "course": "DOA", "batch": "03.00 TO 4.00 PM", "mobile": "927088805", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 500, "paid": 0, "dueDate": "", "payments": []}, {"id": 17, "series": "D", "studentNo": "D-17", "name": "Sharavni Shinde", "course": "DOA", "batch": "03.00 TO 4.00 PM", "mobile": "9146626104", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 500, "paid": 0, "dueDate": "", "payments": []}, {"id": 18, "series": "D", "studentNo": "D-18", "name": "Angha Jadhav", "course": "DOA", "batch": "03.00 TO 4.00 PM", "mobile": "8626060287", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 2000, "paid": 0, "dueDate": "", "payments": []}, {"id": 19, "series": "D", "studentNo": "D-19", "name": "Gouri Patil", "course": "DOA", "batch": "03.00 TO 4.00 PM", "mobile": "8626060284", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 20, "series": "D", "studentNo": "D-20", "name": "Aditya Shivdas", "course": "DOA", "batch": "03.00 TO 4.00 PM", "mobile": "7276291033", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 3600, "paid": 0, "dueDate": "", "payments": []}, {"id": 21, "series": "D", "studentNo": "D-21", "name": "Suhana kaalif", "course": "CCC", "batch": "03.00 TO 4.00 PM", "mobile": "7820849463", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 22, "series": "D", "studentNo": "D-22", "name": "shradha keskar", "course": "DOA", "batch": "03.00 TO 4.00 PM", "mobile": "7387369720", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 1500, "paid": 0, "dueDate": "", "payments": []}, {"id": 23, "series": "D", "studentNo": "D-23", "name": "Ujjwala Vaskar", "course": "DOA", "batch": "03.00 TO 4.00 PM", "mobile": "9689507110", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 2000, "paid": 0, "dueDate": "", "payments": []}, {"id": 24, "series": "D", "studentNo": "D-24", "name": "Joya Kazi", "course": "DOA", "batch": "03.00 TO 4.00 PM", "mobile": "7721882419", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 6000, "paid": 0, "dueDate": "", "payments": []}, {"id": 25, "series": "D", "studentNo": "D-25", "name": "Rekha kamble", "course": "DOA", "batch": "04.00 TO 5.00 PM", "mobile": "9309500422", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 26, "series": "D", "studentNo": "D-26", "name": "Sneha Ghatte", "course": "DOA", "batch": "04.00 TO 5.00 PM", "mobile": "8669652575", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 3000, "paid": 0, "dueDate": "", "payments": []}, {"id": 27, "series": "D", "studentNo": "D-27", "name": "sabiya Chikode", "course": "Coral", "batch": "04.00 TO 5.00 PM", "mobile": "7038653352", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 28, "series": "D", "studentNo": "D-28", "name": "Bismilla chikode", "course": "CCC", "batch": "04.00 TO 5.00 PM", "mobile": "7038653352", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 29, "series": "D", "studentNo": "D-29", "name": "Joya Kazi", "course": "DOA", "batch": "04.00 TO 5.00 PM", "mobile": "7721882419", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 30, "series": "D", "studentNo": "D-30", "name": "mahumda nadaf", "course": "DOA", "batch": "05.00 TO 6.00 PM", "mobile": "7038250313", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 31, "series": "D", "studentNo": "D-31", "name": "Rohan Hannfode", "course": "CCC", "batch": "5.00 TO 6.00 PM", "mobile": "9764217594", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 32, "series": "D", "studentNo": "D-32", "name": "Sushant Bhalerao", "course": "CCC", "batch": "5.00 TO 6.00 PM", "mobile": "9356711529", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 3000, "paid": 0, "dueDate": "", "payments": []}, {"id": 33, "series": "D", "studentNo": "D-33", "name": "Achalrani Kumar", "course": "Tally", "batch": "5.00 TO 6.00 PM", "mobile": "7304753077", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 34, "series": "D", "studentNo": "D-34", "name": "Khushi Mahato", "course": "DOA", "batch": "5.00 TO 6.00 PM", "mobile": "9767476150", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 6600, "paid": 0, "dueDate": "", "payments": []}, {"id": 35, "series": "D", "studentNo": "D-35", "name": "Smiti Gorave", "course": "DOA", "batch": "6.00 TO 6.00 PM", "mobile": "9699800150", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 3000, "paid": 0, "dueDate": "", "payments": []}, {"id": 36, "series": "D", "studentNo": "D-36", "name": "Vaishnavi Gharunge", "course": "DOA", "batch": "5.00 TO 6.00 PM", "mobile": "9766661035", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 8600, "paid": 0, "dueDate": "", "payments": []}, {"id": 37, "series": "D", "studentNo": "D-37", "name": "Bhumi Alase", "course": "Tally", "batch": "07.00 TO 8.00 PM", "mobile": "9699621224", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 38, "series": "D", "studentNo": "D-38", "name": "Shravani Bhojane", "course": "Tally", "batch": "07.00 TO 8.00 PM", "mobile": "7353711366", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 39, "series": "D", "studentNo": "D-39", "name": "Sakshi Raval", "course": "ADV. Excel", "batch": "07.00 TO 8.00 PM", "mobile": "9834309846", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 0, "paid": 0, "dueDate": "", "payments": []}, {"id": 40, "series": "D", "studentNo": "D-40", "name": "Mohini Chavan", "course": "CCC", "batch": "07.00 TO 8.00 PM", "mobile": "", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 3000, "paid": 0, "dueDate": "", "payments": []}, {"id": 41, "series": "D", "studentNo": "D-41", "name": "Neharika Kumar", "course": "Tally", "batch": "07.00 TO 8.00 PM", "mobile": "7304753071", "type": "Old", "admissionDate": "2026-12-01", "totalFees": 3000, "paid": 0, "dueDate": "", "payments": []}];
+  const DEFAULT_COURSES = {
+    "DOA": 8600,
+    "CCC": 3000,
+    "Tally": 5000,
+    "Coral": 4000,
+    "Auto CAD": 7000,
+    "ADV. Excel": 3500
+  };
+
+  const STORAGE_KEY = 'rca_fees_v5_students';
+  const COURSE_KEY = 'rca_fees_v5_courses';
+  const RCPT_KEY = 'rca_fees_v5_rcpt_seq';
+
+  let students = JSON.parse(localStorage.getItem(STORAGE_KEY)) || INITIAL_DATA;
+  let coursePresets = JSON.parse(localStorage.getItem(COURSE_KEY)) || DEFAULT_COURSES;
+  let receiptSeq = Number(localStorage.getItem(RCPT_KEY)) || 1001;
+
+  let editingId = null;
+  let activePayId = null;
+  let reportMode = 'fy';
+
+  students = students.map(s => ({
+    ...s,
+    series: s.series || (String(s.studentNo || '').startsWith('C-') ? 'C' : 'D'),
+    studentNo: s.studentNo || `D-${s.id}`,
+    dueDate: s.dueDate || '',
+    payments: Array.isArray(s.payments) ? s.payments : []
+  }));
+
+  function todayISO() { return new Date().toISOString().slice(0, 10); }
+
+  function getFinancialYear(iso) {
+    if (!iso) return 'Unknown FY';
+    const [yStr, mStr] = iso.split('-');
+    const year = parseInt(yStr, 10), month = parseInt(mStr, 10);
+    if (isNaN(year) || isNaN(month)) return 'Unknown FY';
+    const startYear = month >= 4 ? year : year - 1;
+    return `FY ${startYear}-${String(startYear + 1).slice(-2)}`;
+  }
+
+  function formatDisplayDate(iso) {
+    if (!iso) return '-';
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${parts[2]}-${months[parseInt(parts[1],10)-1] || parts[1]}-${parts[0]}`;
+  }
+
+  function getMonthKey(iso) {
+    if (!iso) return 'Unknown';
+    const parts = iso.split('-');
+    if (parts.length < 2) return iso;
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${months[parseInt(parts[1],10)-1] || parts[1]}-${parts[0]}`;
+  }
+
+  function isOverdue(s) {
+    if (s.type === 'Cancel') return false;
+    const pending = Math.max(0, (Number(s.totalFees)||0) - (Number(s.paid)||0));
+    if (pending <= 0 || !s.dueDate) return false;
+    return s.dueDate < todayISO();
+  }
+
+  function getStatus(s) {
+    if (s.type === 'Cancel') return { code: 'Cancel', label: 'Cancelled', cls: 'b-cancel' };
+    const pending = Math.max(0, (Number(s.totalFees)||0) - (Number(s.paid)||0));
+    if (s.totalFees <= 0) return { code: 'NotSet', label: 'Fees Not Set', cls: 'b-noset' };
+    if (pending === 0) return { code: 'Paid', label: 'Paid', cls: 'b-paid' };
+    if (isOverdue(s)) return { code: 'Overdue', label: 'Overdue', cls: 'b-overdue' };
+    if (s.paid > 0) return { code: 'Partial', label: 'Partial', cls: 'b-partial' };
+    return { code: 'Pending', label: 'Pending', cls: 'b-pending' };
+  }
+
+  function saveAll() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    localStorage.setItem(COURSE_KEY, JSON.stringify(coursePresets));
+    localStorage.setItem(RCPT_KEY, String(receiptSeq));
+    populateDropdowns();
+    updateKPIs();
+    renderStudents();
+    renderLedger();
+    renderDashboard();
+    scheduleCloudPush();
+  }
+
+  function populateDropdowns() {
+    const fySet = new Set();
+    students.forEach(s => { if (s.admissionDate) fySet.add(getFinancialYear(s.admissionDate)); });
+    const fyList = Array.from(fySet).sort();
+    ['fyMainFilter', 'rptFyFilter'].forEach(id => {
+      const el = document.getElementById(id);
+      const cur = el.value;
+      el.innerHTML = `<option value="">All Financial Years</option>` + fyList.map(fy => `<option value="${fy}">${fy}</option>`).join('');
+      if (fyList.includes(cur)) el.value = cur;
+    });
+
+    const courses = Object.keys(coursePresets);
+    const cf = document.getElementById('courseFilter');
+    const curC = cf.value;
+    cf.innerHTML = `<option value="">All Courses</option>` + courses.map(c => `<option value="${c}">${c}</option>`).join('');
+    if (courses.includes(curC)) cf.value = curC;
+
+    const fc = document.getElementById('formCourse');
+    const curFC = fc.value;
+    fc.innerHTML = courses.map(c => `<option value="${c}">${c} (₹${coursePresets[c]})</option>`).join('') + `<option value="__ADD_NEW__">+ Add Course (Other)</option>`;
+    if (courses.includes(curFC)) fc.value = curFC;
+
+    const pl = document.getElementById('coursePresetList');
+    pl.innerHTML = courses.map(c => `
+      <div class="form-group" style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border);">
+        <label>${c} Default Fee (₹)</label>
+        <input type="number" class="preset-input" data-course="${c}" value="${coursePresets[c]}" min="0" />
+      </div>
+    `).join('');
+  }
+
+  function saveCoursePresets() {
+    document.querySelectorAll('.preset-input').forEach(inp => {
+      coursePresets[inp.dataset.course] = Number(inp.value) || 0;
+    });
+    saveAll();
+    alert('Course fee presets saved!');
+  }
+
+  function onCourseSelect() {
+    const c = document.getElementById('formCourse').value;
+    const wrap = document.getElementById('customCourseWrap');
+    if (c === '__ADD_NEW__') {
+      wrap.style.display = 'block';
+      document.getElementById('customCourseName').value = '';
+      document.getElementById('customCourseFee').value = 0;
+      document.getElementById('formTotalFees').value = 0;
+      return;
+    }
+    wrap.style.display = 'none';
+    if (editingId === null && coursePresets[c] !== undefined) {
+      document.getElementById('formTotalFees').value = coursePresets[c];
+    }
+  }
+
+  function getNextSeriesNo(series) {
+    let maxNum = 0;
+    const prefix = series + '-';
+    students.forEach(s => {
+      if (s.series === series || String(s.studentNo||'').toUpperCase().startsWith(prefix)) {
+        const num = parseInt(String(s.studentNo||'').toUpperCase().replace(prefix, ''), 10);
+        if (!isNaN(num) && num > maxNum) maxNum = num;
+      }
+    });
+    return `${series}-${maxNum + 1}`;
+  }
+
+  function onSeriesChange() {
+    if (editingId !== null) return;
+    document.getElementById('formStudentNo').value = getNextSeriesNo(document.getElementById('formSeries').value);
+  }
+
+  function updateKPIs() {
+    const fyF = document.getElementById('fyMainFilter').value;
+    const active = students.filter(s => s.type !== 'Cancel' && (!fyF || getFinancialYear(s.admissionDate) === fyF));
+    const expected = active.reduce((a, s) => a + (Number(s.totalFees)||0), 0);
+    const collected = active.reduce((a, s) => a + (Number(s.paid)||0), 0);
+    const pending = active.reduce((a, s) => a + Math.max(0, (Number(s.totalFees)||0) - (Number(s.paid)||0)), 0);
+    const overdueCount = active.filter(isOverdue).length;
+
+    document.getElementById('kpiTotalStudents').textContent = active.length;
+    document.getElementById('kpiExpected').textContent = '₹' + expected.toLocaleString('en-IN');
+    document.getElementById('kpiCollected').textContent = '₹' + collected.toLocaleString('en-IN');
+    document.getElementById('kpiPending').textContent = '₹' + pending.toLocaleString('en-IN');
+    document.getElementById('kpiOverdue').textContent = overdueCount;
+  }
+
+  function renderStudents() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const serF = document.getElementById('seriesFilter').value;
+    const fyF = document.getElementById('fyMainFilter').value;
+    const cf = document.getElementById('courseFilter').value.toLowerCase();
+    const tf = document.getElementById('typeFilter').value;
+    const sf = document.getElementById('statusFilter').value;
+
+    const tbody = document.getElementById('studentTableBody');
+    tbody.innerHTML = '';
+
+    students.filter(s => {
+      const st = getStatus(s);
+      const fy = getFinancialYear(s.admissionDate);
+      const matchQ = !q || String(s.studentNo).toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (s.mobile && s.mobile.includes(q)) || (s.batch && s.batch.toLowerCase().includes(q));
+      const matchSer = !serF || s.series === serF;
+      const matchFy = !fyF || fy === fyF;
+      const matchC = !cf || s.course.toLowerCase() === cf;
+      const matchT = !tf || s.type === tf;
+      const matchS = !sf || (sf === 'Overdue' ? isOverdue(s) : st.code === sf);
+      return matchQ && matchSer && matchFy && matchC && matchT && matchS;
+    }).forEach(s => {
+      const pending = Math.max(0, (Number(s.totalFees)||0) - (Number(s.paid)||0));
+      const st = getStatus(s);
+      const fy = getFinancialYear(s.admissionDate);
+      const typeCls = s.type === 'New' ? 'b-new' : (s.type === 'Cancel' ? 'b-cancel' : 'b-old');
+      const serCls = s.series === 'C' ? 'b-c' : 'b-d';
+      const ov = isOverdue(s);
+      const mobWarn = s.mobile && s.mobile.length !== 10 ? ' <span title="Not 10 digits" style="color:#dc2626;">⚠</span>' : '';
+
+      const waMsg = encodeURIComponent(`Hello ${s.name} (${s.studentNo}), gentle reminder from RESEARCH COMPUTER ACADEMY that your pending fee for ${s.course} (${s.batch}) is ₹${pending}.${s.dueDate ? ' Due Date: '+formatDisplayDate(s.dueDate)+'.' : ''} Contact: 7385135231 / 8855878864.`);
+      const waBtn = s.mobile && pending > 0 && s.type !== 'Cancel'
+        ? `<a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${s.mobile}?text=${waMsg}">WA</a>`
+        : '';
+
+      tbody.innerHTML += `
+        <tr class="${ov ? 'row-overdue' : ''}">
+          <td><span class="badge ${serCls}">${s.studentNo}</span></td>
+          <td><b>${s.name}</b></td>
+          <td>${s.course}</td>
+          <td>${s.batch}</td>
+          <td>${s.mobile || '-'}${mobWarn}</td>
+          <td><span class="badge ${typeCls}">${s.type}</span></td>
+          <td style="white-space:nowrap;">${formatDisplayDate(s.admissionDate)}<br/><span style="font-size:10.5px;color:var(--muted);">${fy}</span></td>
+          <td style="white-space:nowrap; ${ov ? 'color:#991b1b;font-weight:700;' : ''}">${s.dueDate ? formatDisplayDate(s.dueDate) : '-'}</td>
+          <td class="num">₹${Number(s.totalFees).toLocaleString('en-IN')}</td>
+          <td class="num" style="color:var(--green);font-weight:600;">₹${Number(s.paid).toLocaleString('en-IN')}</td>
+          <td class="num" style="color:var(--red);font-weight:600;">₹${pending.toLocaleString('en-IN')}</td>
+          <td><span class="badge ${st.cls}">${st.label}</span></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-edit btn-sm" onclick="openEditModal(${s.id})">✎</button>
+            <button class="btn btn-primary btn-sm" onclick="openPayModal(${s.id})">₹ Pay</button>
+            <button class="btn btn-outline btn-sm" onclick="openReceipt(${s.id})">🖨</button>
+            ${waBtn}
+          </td>
+        </tr>`;
+    });
+  }
+
+  function renderLedger() {
+    const q = (document.getElementById('ledgerSearch').value || '').toLowerCase().trim();
+    const mf = document.getElementById('ledgerModeFilter').value;
+    const allTx = [];
+    students.forEach(s => {
+      (s.payments || []).forEach(p => {
+        allTx.push({ ...p, studentNo: s.studentNo, studentName: s.name, course: s.course });
+      });
+    });
+    allTx.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.receiptNo || '').localeCompare(a.receiptNo || ''));
+    const tbody = document.getElementById('ledgerTableBody');
+    const filtered = allTx.filter(tx => {
+      const mQ = !q || tx.receiptNo.toLowerCase().includes(q) || tx.studentNo.toLowerCase().includes(q) || tx.studentName.toLowerCase().includes(q) || (tx.note||'').toLowerCase().includes(q);
+      const mM = !mf || tx.mode === mf;
+      return mQ && mM;
+    });
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:16px;">No installment payments recorded yet. Click <b>₹ Pay</b> on any student to add a payment.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = filtered.map(tx => `
+      <tr>
+        <td><b>${tx.receiptNo}</b></td>
+        <td>${formatDisplayDate(tx.date)}</td>
+        <td>${tx.studentNo}</td>
+        <td>${tx.studentName}</td>
+        <td>${tx.course}</td>
+        <td><span class="badge b-old">${tx.mode}</span></td>
+        <td>${tx.note || '-'}</td>
+        <td class="num" style="color:var(--green);font-weight:700;">₹${Number(tx.amount).toLocaleString('en-IN')}</td>
+      </tr>`).join('');
+  }
+
+  function setReportMode(mode) {
+    reportMode = mode;
+    document.getElementById('btnRptFY').className = mode === 'fy' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+    document.getElementById('btnRptMonth').className = mode === 'month' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+    document.getElementById('btnRptDate').className = mode === 'date' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+    document.getElementById('rptPeriodHeader').textContent = mode === 'fy' ? 'Financial Year' : (mode === 'month' ? 'Month' : 'Admission Date');
+    renderDashboard();
+    scheduleCloudPush();
+  }
+
+  function clearReportDates() {
+    document.getElementById('rptFyFilter').value = '';
+    document.getElementById('rptFromDate').value = '';
+    document.getElementById('rptToDate').value = '';
+    renderDashboard();
+    scheduleCloudPush();
+  }
+
+  function renderDashboard() {
+    const fyF = document.getElementById('rptFyFilter').value;
+    const fromD = document.getElementById('rptFromDate').value;
+    const toD = document.getElementById('rptToDate').value;
+    const map = {};
+
+    students.forEach(s => {
+      const d = s.admissionDate || '';
+      const fy = getFinancialYear(d);
+      if (fyF && fy !== fyF) return;
+      if (fromD && d < fromD) return;
+      if (toD && d > toD) return;
+
+      let key, sortKey;
+      if (reportMode === 'fy') { key = fy; sortKey = fy; }
+      else if (reportMode === 'month') { key = getMonthKey(d); sortKey = d ? d.slice(0,7) : '0000-00'; }
+      else { key = d ? formatDisplayDate(d) : 'Unknown'; sortKey = d || '0000-00-00'; }
+
+      if (!map[key]) map[key] = { sortKey, total: 0, newC: 0, oldC: 0, cancelC: 0, exp: 0, col: 0, pen: 0 };
+      map[key].total++;
+      if (s.type === 'New') map[key].newC++;
+      else if (s.type === 'Cancel') map[key].cancelC++;
+      else map[key].oldC++;
+      if (s.type !== 'Cancel') {
+        map[key].exp += Number(s.totalFees)||0;
+        map[key].col += Number(s.paid)||0;
+        map[key].pen += Math.max(0, (Number(s.totalFees)||0) - (Number(s.paid)||0));
+      }
+    });
+
+    const tbody = document.getElementById('dashboardTableBody');
+    const chartEl = document.getElementById('chartContainer');
+    const keys = Object.keys(map).sort((a,b) => map[a].sortKey.localeCompare(map[b].sortKey));
+    if (!keys.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No records found.</td></tr>`;
+      chartEl.innerHTML = '';
+      return;
+    }
+    tbody.innerHTML = keys.map(k => {
+      const r = map[k];
+      return `<tr>
+        <td><b>${k}</b></td>
+        <td class="num">${r.total}</td>
+        <td class="num">${r.newC}</td>
+        <td class="num">${r.oldC}</td>
+        <td class="num">${r.cancelC}</td>
+        <td class="num">₹${r.exp.toLocaleString('en-IN')}</td>
+        <td class="num" style="color:var(--green);font-weight:700;">₹${r.col.toLocaleString('en-IN')}</td>
+        <td class="num" style="color:var(--red);font-weight:700;">₹${r.pen.toLocaleString('en-IN')}</td>
+      </tr>`;
+    }).join('');
+
+    const maxExp = Math.max(...keys.map(k => map[k].exp), 1);
+    chartEl.innerHTML = keys.map(k => {
+      const r = map[k];
+      const colW = (r.col / maxExp) * 100;
+      const penW = (r.pen / maxExp) * 100;
+      return `
+        <div class="chart-row">
+          <div><b>${k}</b></div>
+          <div class="bar-track" title="Collected: ₹${r.col} | Pending: ₹${r.pen}">
+            <div class="bar-col" style="width:${colW}%"></div>
+            <div class="bar-pen" style="width:${penW}%"></div>
+          </div>
+          <div style="text-align:right;">₹${r.col.toLocaleString('en-IN')} / ₹${r.pen.toLocaleString('en-IN')}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['students','ledger','dashboard','settings'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = (t === tab) ? 'block' : 'none';
+    });
+  }
+
+  function openAddModal() {
+    editingId = null;
+    document.getElementById('studentModalTitle').textContent = 'Add New Student';
+    document.getElementById('formSeries').value = 'D';
+    document.getElementById('formStudentNo').value = getNextSeriesNo('D');
+    document.getElementById('formName').value = '';
+    const firstCourse = Object.keys(coursePresets)[0] || 'DOA';
+    document.getElementById('formCourse').value = firstCourse;
+    document.getElementById('formBatch').value = '';
+    document.getElementById('formMobile').value = '';
+    document.getElementById('formType').value = 'New';
+    document.getElementById('formDate').value = todayISO();
+    document.getElementById('formDueDate').value = '';
+    document.getElementById('formTotalFees').value = coursePresets[firstCourse] || 0;
+    document.getElementById('customCourseWrap').style.display = 'none';
+    document.getElementById('studentModal').classList.add('open');
+  }
+
+  function openEditModal(id) {
+    const s = students.find(x => x.id === id);
+    if (!s) return;
+    editingId = id;
+    document.getElementById('studentModalTitle').textContent = `Edit Student (${s.studentNo})`;
+    document.getElementById('formSeries').value = s.series || 'D';
+    document.getElementById('formStudentNo').value = s.studentNo;
+    document.getElementById('formName').value = s.name;
+    document.getElementById('formCourse').value = s.course;
+    document.getElementById('formBatch').value = s.batch || '';
+    document.getElementById('formMobile').value = s.mobile || '';
+    document.getElementById('formType').value = s.type || 'Old';
+    document.getElementById('formDate').value = s.admissionDate || todayISO();
+    document.getElementById('formDueDate').value = s.dueDate || '';
+    document.getElementById('formTotalFees').value = s.totalFees || 0;
+    document.getElementById('customCourseWrap').style.display = 'none';
+    document.getElementById('studentModal').classList.add('open');
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function saveStudentForm() {
+    const name = document.getElementById('formName').value.trim();
+    if (!name) return alert('Please enter Student Name!');
+    let selectedCourseVal = document.getElementById('formCourse').value;
+    if (selectedCourseVal === '__ADD_NEW__') {
+      const newCName = document.getElementById('customCourseName').value.trim();
+      const newCFee = Number(document.getElementById('customCourseFee').value) || 0;
+      if (!newCName) return alert('Please enter New Course Name!');
+      coursePresets[newCName] = newCFee;
+      selectedCourseVal = newCName;
+    }
+    const series = document.getElementById('formSeries').value;
+    const studentNo = document.getElementById('formStudentNo').value.trim().toUpperCase() || getNextSeriesNo(series);
+    const mobile = document.getElementById('formMobile').value.trim();
+
+    const dup = students.find(s => s.studentNo.toUpperCase() === studentNo && s.id !== editingId);
+    if (dup) return alert(`Duplicate Number! "${studentNo}" is already assigned to "${dup.name}". Please use a different number.`);
+
+    if (mobile && !/^\d{10}$/.test(mobile)) {
+      if (!confirm('Mobile number is not 10 digits. Save anyway?')) return;
+    }
+
+    const payload = {
+      series, studentNo, name,
+      course: selectedCourseVal,
+      batch: document.getElementById('formBatch').value.trim(),
+      mobile,
+      type: document.getElementById('formType').value,
+      admissionDate: document.getElementById('formDate').value || todayISO(),
+      dueDate: document.getElementById('formDueDate').value || '',
+      totalFees: Number(document.getElementById('formTotalFees').value) || 0,
+    };
+    if (editingId !== null) {
+      const s = students.find(x => x.id === editingId);
+      if (s) Object.assign(s, payload);
+    } else {
+      const nextId = students.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+      students.push({ id: nextId, ...payload, paid: 0, payments: [] });
+    }
+    closeModal('studentModal');
+    saveAll();
+  }
+
+  function openPayModal(id) {
+    const s = students.find(x => x.id === id);
+    if (!s) return;
+    activePayId = id;
+    const pending = Math.max(0, (Number(s.totalFees)||0) - (Number(s.paid)||0));
+    document.getElementById('payStudentInfo').textContent = `${s.studentNo} — ${s.name} (${s.course}) | Current Pending: ₹${pending}`;
+    document.getElementById('payAmount').value = pending > 0 ? pending : 0;
+    document.getElementById('payDate').value = todayISO();
+    document.getElementById('payMode').value = 'Cash';
+    document.getElementById('payNextDue').value = s.dueDate || '';
+    document.getElementById('payNote').value = '';
+    document.getElementById('payTotalFees').value = s.totalFees || 0;
+
+    const hEl = document.getElementById('studentPayHistory');
+    if (!s.payments || !s.payments.length) {
+      hEl.innerHTML = `<span style="color:var(--muted);">No installment history yet.</span>`;
+    } else {
+      hEl.innerHTML = s.payments.map(p =>
+        `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #f1f5f9;">
+          <span><b>${p.receiptNo}</b> • ${formatDisplayDate(p.date)} • ${p.mode} ${p.note ? '('+p.note+')' : ''}</span>
+          <b style="color:var(--green);">₹${Number(p.amount).toLocaleString('en-IN')}</b>
+        </div>`
+      ).join('');
+    }
+    document.getElementById('payModal').classList.add('open');
+  }
+
+  function confirmPayment() {
+    const s = students.find(x => x.id === activePayId);
+    if (!s) return;
+    const amt = Number(document.getElementById('payAmount').value) || 0;
+    const pDate = document.getElementById('payDate').value || todayISO();
+    const pMode = document.getElementById('payMode').value;
+    const pNote = document.getElementById('payNote').value.trim();
+    const nextDue = document.getElementById('payNextDue').value;
+    const newTotal = Number(document.getElementById('payTotalFees').value);
+
+    if (!isNaN(newTotal) && newTotal >= 0) s.totalFees = newTotal;
+    if (nextDue) s.dueDate = nextDue;
+
+    let rcptNo = '';
+    if (amt > 0) {
+      rcptNo = 'RCA-' + receiptSeq++;
+      s.payments = s.payments || [];
+      s.payments.push({ receiptNo: rcptNo, date: pDate, amount: amt, mode: pMode, note: pNote });
+      s.paid = (Number(s.paid)||0) + amt;
+    }
+    closeModal('payModal');
+    saveAll();
+    if (amt > 0) openReceipt(s.id, rcptNo);
+  }
+
+  function openReceipt(id, latestRcptNo = null) {
+    const s = students.find(x => x.id === id);
+    if (!s) return;
+    const pending = Math.max(0, (Number(s.totalFees)||0) - (Number(s.paid)||0));
+    const fy = getFinancialYear(s.admissionDate);
+    const today = new Date().toLocaleDateString('en-IN');
+    const lastTx = latestRcptNo ? (s.payments||[]).find(p => p.receiptNo === latestRcptNo) : (s.payments||[]).slice(-1)[0];
+
+    const txRows = lastTx ? `
+      <div class="receipt-row"><span>Receipt No.:</span><b>${lastTx.receiptNo}</b></div>
+      <div class="receipt-row"><span>Last Payment:</span><b>₹${Number(lastTx.amount).toLocaleString('en-IN')} (${lastTx.mode} on ${formatDisplayDate(lastTx.date)})</b></div>
+    ` : '';
+
+    document.getElementById('receiptDetails').innerHTML = `
+      ${txRows}
+      <div class="receipt-row"><span>Student No.:</span><b>${s.studentNo} (${fy})</b></div>
+      <div class="receipt-row"><span>Receipt Date:</span><b>${today}</b></div>
+      <div class="receipt-row"><span>Student Name:</span><b>${s.name}</b></div>
+      <div class="receipt-row"><span>Course / Batch:</span><b>${s.course} (${s.batch})</b></div>
+      <div class="receipt-row"><span>Total Fees:</span><b>₹${Number(s.totalFees).toLocaleString('en-IN')}</b></div>
+      <div class="receipt-row"><span>Total Paid:</span><b style="color:#166534;">₹${Number(s.paid).toLocaleString('en-IN')}</b></div>
+      <div class="receipt-row"><span>Pending Balance:</span><b style="color:#991b1b;">₹${pending.toLocaleString('en-IN')}</b></div>
+      ${s.dueDate && pending > 0 ? `<div class="receipt-row"><span>Next Due Date:</span><b>${formatDisplayDate(s.dueDate)}</b></div>` : ''}
+      <div style="margin-top:26px; display:flex; justify-content:space-between; font-size:12px;">
+        <span>Student Signature</span><span>Authorized Signatory / Stamp</span>
+      </div>
+    `;
+    const waBtn = document.getElementById('receiptWaBtn');
+    if (s.mobile) {
+      const msg = encodeURIComponent(
+        `*FEE RECEIPT — RESEARCH COMPUTER ACADEMY*\n` +
+        `${lastTx ? 'Receipt No.: ' + lastTx.receiptNo + '\n' : ''}` +
+        `Student No.: ${s.studentNo} (${fy})\n` +
+        `Student: ${s.name}\nCourse: ${s.course} (${s.batch})\n` +
+        `${lastTx ? 'Paid Now: ₹' + lastTx.amount + ' (' + lastTx.mode + ')\n' : ''}` +
+        `Total Fees: ₹${s.totalFees} | Total Paid: ₹${s.paid} | Pending: ₹${pending}\n` +
+        `Contact: 7385135231 / 8855878864`
+      );
+      waBtn.href = `https://wa.me/91${s.mobile}?text=${msg}`;
+      waBtn.style.display = 'inline-flex';
+    } else waBtn.style.display = 'none';
+    document.getElementById('receiptModal').classList.add('open');
+  }
+
+  function openBulkModal() { applyBulkTemplate(); document.getElementById('bulkModal').classList.add('open'); }
+  function applyBulkTemplate() {
+    const t = document.getElementById('bulkTemplate').value;
+    const box = document.getElementById('bulkMessage');
+    if (t === 'fee') box.value = 'Hello {name} ({no}), gentle reminder from RESEARCH COMPUTER ACADEMY that your pending fee for {course} ({batch}) is ₹{pending}. Contact: 7385135231 / 8855878864.';
+    else if (t === 'overdue') box.value = 'Hello {name} ({no}), your fee installment of ₹{pending} for {course} ({batch}) was due on {due}. Kindly pay at the earliest. RESEARCH COMPUTER ACADEMY: 7385135231.';
+    else box.value = 'Hello {name} ({no}), important update from RESEARCH COMPUTER ACADEMY for {course} ({batch}). Contact: 7385135231 / 8855878864.';
+    renderBulkList();
+  }
+  function renderBulkList() {
+    const filter = document.getElementById('bulkFilter').value;
+    const tpl = document.getElementById('bulkMessage').value;
+    const listEl = document.getElementById('bulkList');
+    const targets = students.filter(s => {
+      if (!s.mobile) return false;
+      const pending = Math.max(0, (Number(s.totalFees)||0) - (Number(s.paid)||0));
+      if (filter === 'overdue') return isOverdue(s);
+      if (filter === 'pending') return s.type !== 'Cancel' && pending > 0;
+      if (filter === 'active') return s.type !== 'Cancel';
+      return true;
+    });
+    if (!targets.length) {
+      listEl.innerHTML = `<div style="padding:12px;text-align:center;color:var(--muted);">No matching students with mobile numbers.</div>`;
+      return;
+    }
+    listEl.innerHTML = targets.map(s => {
+      const pending = Math.max(0, (Number(s.totalFees)||0) - (Number(s.paid)||0));
+      const msg = tpl.replace(/\{no\}/g, s.studentNo).replace(/\{name\}/g, s.name).replace(/\{course\}/g, s.course).replace(/\{batch\}/g, s.batch).replace(/\{pending\}/g, pending).replace(/\{due\}/g, s.dueDate ? formatDisplayDate(s.dueDate) : 'soon');
+      return `<div class="bulk-item">
+        <div class="bulk-info"><b>${s.studentNo} — ${s.name}</b><div class="bulk-sub">${s.course} • Pending: ₹${pending} • ${s.mobile}</div></div>
+        <a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/91${s.mobile}?text=${encodeURIComponent(msg)}">Send</a>
+      </div>`;
+    }).join('');
+  }
+
+  function printReport() {
+    const fyF = document.getElementById('fyMainFilter').value;
+    const active = students.filter(s => s.type !== 'Cancel' && (!fyF || getFinancialYear(s.admissionDate) === fyF));
+    const expected = active.reduce((a, s) => a + (Number(s.totalFees)||0), 0);
+    const collected = active.reduce((a, s) => a + (Number(s.paid)||0), 0);
+    document.getElementById('receiptDetails').innerHTML = `
+      <div class="receipt-row"><span>Financial Year:</span><b>${fyF || 'All Financial Years'}</b></div>
+      <div class="receipt-row"><span>Report Date:</span><b>${new Date().toLocaleDateString('en-IN')}</b></div>
+      <div class="receipt-row"><span>Active Students:</span><b>${active.length}</b></div>
+      <div class="receipt-row"><span>Expected Fees:</span><b>₹${expected.toLocaleString('en-IN')}</b></div>
+      <div class="receipt-row"><span>Collected Fees:</span><b style="color:#166534;">₹${collected.toLocaleString('en-IN')}</b></div>
+      <div class="receipt-row"><span>Pending Fees:</span><b style="color:#991b1b;">₹${(expected-collected).toLocaleString('en-IN')}</b></div>
+    `;
+    document.getElementById('receiptWaBtn').style.display = 'none';
+    document.getElementById('receiptModal').classList.add('open');
+  }
+
+  function exportJSON() {
+    const backup = { version: 'v5', exportedAt: new Date().toISOString(), receiptSeq, coursePresets, students };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `RCA_Fees_Backup_${todayISO()}.json`;
+    a.click();
+    const lbl = document.getElementById('lastBackupLbl'); if (lbl) lbl.textContent = `Last backup: ${new Date().toLocaleTimeString('en-IN')}`;
+  }
+
+  function importJSON(evt) {
+    const file = evt.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!Array.isArray(data.students)) throw new Error('Invalid format');
+        if (!confirm(`Restore ${data.students.length} students? Current data will be replaced.`)) return;
+        students = data.students;
+        if (data.coursePresets) coursePresets = data.coursePresets;
+        if (data.receiptSeq) receiptSeq = data.receiptSeq;
+        saveAll();
+        alert('Backup restored successfully!');
+      } catch (err) {
+        alert('Error reading JSON backup file. Please choose a valid backup.');
+      }
+    };
+    reader.readAsText(file);
+    evt.target.value = '';
+  }
+
+  function exportCSV() {
+    let csv = 'STUDENT NO,SERIES,STUDENT NAME,COURSE,BATCH,MOBILE,TYPE,ADMISSION DATE,FY,NEXT DUE,TOTAL FEES,PAID,PENDING\n';
+    students.forEach(s => {
+      const pen = s.type === 'Cancel' ? 0 : Math.max(0, (Number(s.totalFees)||0) - (Number(s.paid)||0));
+      csv += `"${s.studentNo}","${s.series}","${s.name}","${s.course}","${s.batch}","${s.mobile}","${s.type}","${s.admissionDate}","${getFinancialYear(s.admissionDate)}","${s.dueDate||''}",${s.totalFees},${s.paid},${pen}\n`;
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `RCA_Students_FY_${todayISO()}.csv`;
+    a.click();
+  }
+
+  function exportLedgerCSV() {
+    let csv = 'RECEIPT NO,DATE,STUDENT NO,STUDENT NAME,COURSE,MODE,NOTE,AMOUNT\n';
+    students.forEach(s => (s.payments||[]).forEach(p => {
+      csv += `"${p.receiptNo}","${p.date}","${s.studentNo}","${s.name}","${s.course}","${p.mode}","${p.note||''}",${p.amount}\n`;
+    }));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `RCA_Installment_Ledger_${todayISO()}.csv`;
+    a.click();
+  }
+
+
+  // --- GOOGLE SHEETS CLOUD AUTO-SYNC ---
+  const CLOUD_URL_KEY = 'rca_fees_cloud_url';
+  const CLOUD_SYNC_TIME_KEY = 'rca_fees_last_sync';
+  let cloudUrl = localStorage.getItem(CLOUD_URL_KEY) || '';
+  let syncTimeout = null;
+
+  function updateCloudUI(statusText, isOnline) {
+    const dot = document.getElementById('cloudStatusDot');
+    const modalSt = document.getElementById('cloudModalStatus');
+    const lastSyncEl = document.getElementById('cloudLastSync');
+    const lastSync = localStorage.getItem(CLOUD_SYNC_TIME_KEY) || 'Never';
+    if (dot) {
+      dot.textContent = isOnline ? 'ON' : 'OFF';
+      dot.style.color = isOnline ? '#16a34a' : '#64748b';
+      dot.style.fontWeight = '800';
+    }
+    if (modalSt) modalSt.textContent = statusText || (cloudUrl ? 'Connected to Google Sheets' : 'Not connected (Local storage mode)');
+    if (lastSyncEl) lastSyncEl.textContent = 'Last synced: ' + lastSync;
+  }
+
+  function openCloudModal() {
+    document.getElementById('cloudUrlInput').value = cloudUrl;
+    updateCloudUI(cloudUrl ? 'Connected to Google Sheets' : 'Not connected (Local storage mode)', !!cloudUrl);
+    document.getElementById('cloudModal').classList.add('open');
+  }
+
+  function saveCloudUrl() {
+    const val = document.getElementById('cloudUrlInput').value.trim();
+    if (!val || !val.startsWith('https://script.google.com/')) {
+      return alert('Please enter a valid Google Apps Script Web App URL starting with https://script.google.com/');
+    }
+    cloudUrl = val;
+    localStorage.setItem(CLOUD_URL_KEY, cloudUrl);
+    updateCloudUI('Connecting...', true);
+    pushToCloud(true);
+  }
+
+  function disconnectCloud() {
+    if (!confirm('Disconnect Google Sheets Cloud Sync? Your local data will remain safe.')) return;
+    cloudUrl = '';
+    localStorage.removeItem(CLOUD_URL_KEY);
+    document.getElementById('cloudUrlInput').value = '';
+    updateCloudUI('Disconnected (Local storage mode)', false);
+  }
+
+  function scheduleCloudPush() {
+    if (!cloudUrl) return;
+    clearTimeout(syncTimeout);
+    syncTimeout = setTimeout(() => pushToCloud(false), 1200);
+  }
+
+  async function pushToCloud(showAlert) {
+    if (!cloudUrl) return;
+    try {
+      const payload = {
+        action: 'save',
+        receiptSeq,
+        coursePresets,
+        students
+      };
+      const res = await fetch(cloudUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data && data.status === 'ok') {
+        const nowStr = new Date().toLocaleString('en-IN');
+        localStorage.setItem(CLOUD_SYNC_TIME_KEY, nowStr);
+        updateCloudUI('Synced successfully with Google Sheets!', true);
+        if (showAlert) alert('Cloud Sync Successful! Data Google Sheet madhe save zala ahe.');
+      } else {
+        throw new Error(data.message || 'Unknown error');
+      }
+    } catch (err) {
+      updateCloudUI('Sync failed: ' + err.message, false);
+      if (showAlert) alert('Cloud Sync error: ' + err.message + '\nCheck your Apps Script URL and permissions.');
+    }
+  }
+
+  async function pullFromCloud() {
+    if (!cloudUrl) return alert('First enter and save your Google Apps Script Web App URL.');
+    if (!confirm('Load latest data from Google Sheet? Current local table will be updated.')) return;
+    try {
+      updateCloudUI('Loading from sheet...', true);
+      const res = await fetch(cloudUrl + '?action=load');
+      const data = await res.json();
+      if (data && data.status === 'ok' && Array.isArray(data.students)) {
+        students = data.students;
+        if (data.coursePresets) coursePresets = data.coursePresets;
+        if (data.receiptSeq) receiptSeq = data.receiptSeq;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+        localStorage.setItem(COURSE_KEY, JSON.stringify(coursePresets));
+        localStorage.setItem(RCPT_KEY, String(receiptSeq));
+        populateDropdowns();
+        updateKPIs();
+        renderStudents();
+        renderLedger();
+        renderDashboard();
+        const nowStr = new Date().toLocaleString('en-IN');
+        localStorage.setItem(CLOUD_SYNC_TIME_KEY, nowStr);
+        updateCloudUI('Loaded latest data from Google Sheets!', true);
+        alert('Data successfully loaded from Google Sheet! Total students: ' + students.length);
+      } else {
+        throw new Error(data.message || 'Sheet madhe data sapadla nahi.');
+      }
+    } catch (err) {
+      updateCloudUI('Load failed: ' + err.message, false);
+      alert('Error loading from Google Sheet: ' + err.message);
+    }
+  }
+
+  updateCloudUI(cloudUrl ? 'Connected' : 'Local Mode', !!cloudUrl);
+  populateDropdowns();
+  updateKPIs();
+  renderStudents();
+  renderLedger();
+  renderDashboard();
+</script>
+
+<!-- Google Sheets Cloud Sync Modal -->
+<div class="modal-bg no-print" id="cloudModal">
+  <div class="modal" style="max-width:560px;">
+    <h3>☁️ Google Sheets Free Cloud Auto-Sync</h3>
+    <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
+      Tumchya Google Sheet madhla <b>Apps Script Web App URL</b> khali paste kara ani <b>Save &amp; Sync</b> daba. Tyamule data cloud var 100% free madhe automatic save rahil (JSON backup shivay).
+    </p>
+    <div class="form-group full" style="margin-bottom:10px;">
+      <label>Google Apps Script Web App URL</label>
+      <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/..../exec" />
+    </div>
+    <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px; font-size:12px; color:#0c4a6e; margin-bottom:12px;">
+      <b>Status:</b> <span id="cloudModalStatus">Not connected (Local storage mode)</span><br/>
+      <span id="cloudLastSync" style="color:var(--muted);">Last synced: Never</span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <button class="btn btn-success btn-sm" onclick="pushToCloud(true)">⬆ Save Data to Sheet (Push)</button>
+      <button class="btn btn-primary btn-sm" onclick="pullFromCloud()">⬇ Load Data from Sheet (Pull)</button>
+      <button class="btn btn-outline btn-sm" onclick="disconnectCloud()" style="color:#dc2626; border-color:#fecaca;">Disconnect</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('cloudModal')">Close</button>
+      <button class="btn btn-primary" onclick="saveCloudUrl()">Save &amp; Test Connection</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- PIN Reset / Change Modal -->
+<div class="modal-bg no-print" id="pinSettingsModal">
+  <div class="modal" style="max-width:440px;">
+    <h3>🔑 Reset / Change PIN</h3>
+    <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
+      Navin 4 te 6 anki PIN set kara (Default PIN: <b>2013</b>).
+    </p>
+    <div class="form-group full" style="margin-bottom:10px;">
+      <label>Current PIN (sadha PIN)</label>
+      <input type="password" id="oldPinInput" inputmode="numeric" maxlength="6" placeholder="••••" />
+    </div>
+    <div class="form-group full" style="margin-bottom:10px;">
+      <label>New PIN (navin PIN)</label>
+      <input type="password" id="newPinInput" inputmode="numeric" maxlength="6" placeholder="••••" />
+    </div>
+    <div id="pinSettingsMsg" style="min-height:18px;font-size:12.5px;color:#dc2626;margin-bottom:8px;"></div>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button class="btn" style="background:#dc2626;color:#fff;" onclick="resetPinToDefault()">Reset to Default (2013)</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" onclick="closeModal('pinSettingsModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="changeCustomPin()">Save New PIN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DEFAULT_PIN = "2013";
+  const PIN_STORAGE_KEY = "rca_v7_app_pin";
+  const SESSION_KEY = "rca_v7_unlocked_session";
+  const MAX_TRIES = 5;
+  const LOCK_MS = 60 * 1000;
+
+  function getCurrentPin() {
+    return localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_PIN;
+  }
+
+  const lockEl = document.getElementById("rcaPinLock");
+  const inputEl = document.getElementById("rcaPinInput");
+  const btnEl = document.getElementById("rcaPinBtn");
+  const msgEl = document.getElementById("rcaPinMsg");
+  const resetLinkBtn = document.getElementById("rcaResetLinkBtn");
+
+  function setLocked(locked) {
+    if (!lockEl) return;
+    lockEl.style.display = locked ? "flex" : "none";
+    document.documentElement.style.overflow = locked ? "hidden" : "";
+    Array.from(document.body.children).forEach((el) => {
+      if (el.id !== "rcaPinLock") {
+        el.style.visibility = locked ? "hidden" : "";
+      }
+    });
+  }
+
+  function getCooldownRemaining() {
+    const until = Number(localStorage.getItem("rca_pin_cooldown_until") || "0");
+    return Math.max(0, until - Date.now());
+  }
+
+  function verifyPin() {
+    const rem = getCooldownRemaining();
+    if (rem > 0) {
+      msgEl.style.color = "#dc2626";
+      msgEl.textContent = `Khup chukiche prayatna! ${Math.ceil(rem / 1000)} sec thamba.`;
+      return;
+    }
+    const entered = (inputEl.value || "").trim();
+    if (entered === getCurrentPin()) {
+      localStorage.removeItem("rca_pin_fails");
+      localStorage.removeItem("rca_pin_cooldown_until");
+      sessionStorage.setItem(SESSION_KEY, "1");
+      msgEl.textContent = "";
+      setLocked(false);
+    } else {
+      const fails = Number(localStorage.getItem("rca_pin_fails") || "0") + 1;
+      localStorage.setItem("rca_pin_fails", String(fails));
+      inputEl.value = "";
+      inputEl.focus();
+      if (fails >= MAX_TRIES) {
+        localStorage.setItem("rca_pin_cooldown_until", String(Date.now() + LOCK_MS));
+        localStorage.setItem("rca_pin_fails", "0");
+        msgEl.style.color = "#dc2626";
+        msgEl.textContent = "5 chukiche PIN! 1 minute sathi lock.";
+      } else {
+        msgEl.style.color = "#dc2626";
+        msgEl.textContent = `Chukicha PIN (${fails}/${MAX_TRIES} prayatna).`;
+      }
+    }
+  }
+
+  if (resetLinkBtn) {
+    resetLinkBtn.addEventListener("click", () => {
+      if (!confirm("PIN default (2013) var reset karaycha ka?")) return;
+      localStorage.removeItem(PIN_STORAGE_KEY);
+      localStorage.removeItem("rca_pin_fails");
+      localStorage.removeItem("rca_pin_cooldown_until");
+      msgEl.style.color = "#16a34a";
+      msgEl.textContent = "PIN reset zala! Default PIN: 2013";
+      inputEl.value = "";
+      inputEl.focus();
+    });
+  }
+
+  if (sessionStorage.getItem(SESSION_KEY) === "1") {
+    setLocked(false);
+  } else {
+    setLocked(true);
+    setTimeout(() => { if (inputEl) inputEl.focus(); }, 50);
+  }
+
+  if (btnEl) btnEl.addEventListener("click", verifyPin);
+  if (inputEl) inputEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") verifyPin();
+  });
+
+  window.lockSoftware = function () {
+    sessionStorage.removeItem(SESSION_KEY);
+    location.reload();
+  };
+
+  window.openPinSettingsModal = function () {
+    document.getElementById("oldPinInput").value = "";
+    document.getElementById("newPinInput").value = "";
+    document.getElementById("pinSettingsMsg").textContent = "";
+    document.getElementById("pinSettingsModal").classList.add("open");
+  };
+
+  window.changeCustomPin = function () {
+    const oldPin = (document.getElementById("oldPinInput").value || "").trim();
+    const newPin = (document.getElementById("newPinInput").value || "").trim();
+    const msg = document.getElementById("pinSettingsMsg");
+
+    if (oldPin !== getCurrentPin()) {
+      msg.style.color = "#dc2626";
+      msg.textContent = "Sadha (Current) PIN chukicha ahe!";
+      return;
+    }
+    if (!/^\d{4,6}$/.test(newPin)) {
+      msg.style.color = "#dc2626";
+      msg.textContent = "Navin PIN 4 te 6 anki (digits) asava.";
+      return;
+    }
+    localStorage.setItem(PIN_STORAGE_KEY, newPin);
+    msg.style.color = "#16a34a";
+    msg.textContent = "PIN successfully badalla!";
+    setTimeout(() => closeModal("pinSettingsModal"), 900);
+  };
+
+  window.resetPinToDefault = function () {
+    if (!confirm("PIN punha default (2013) var reset karaycha ka?")) return;
+    localStorage.removeItem(PIN_STORAGE_KEY);
+    const msg = document.getElementById("pinSettingsMsg");
+    msg.style.color = "#16a34a";
+    msg.textContent = "PIN reset zala! Default PIN: 2013";
+    setTimeout(() => closeModal("pinSettingsModal"), 900);
+  };
+})();
+</script>
+
+</body>
+</html>
