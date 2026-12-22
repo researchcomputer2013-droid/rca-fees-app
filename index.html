@@ -152,11 +152,6 @@
     .receipt-hdr .meta { font-size: 11px; color: #475569; margin-top: 2px; line-height: 1.4; }
     .receipt-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 12.5px; border-bottom: 1px solid #f1f5f9; }
 
-    .notice-bar {
-      background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 8px 12px;
-      border-radius: 8px; font-size: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    }
-
     @media print {
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
@@ -172,7 +167,7 @@
   <div style="width:100%;max-width:360px;background:#ffffff;border-radius:16px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,0.35);text-align:center;">
     <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#1f4e79;text-transform:uppercase;">Research Computer Academy</div>
     <h2 style="margin:6px 0 4px;font-size:20px;color:#0f172a;">Fees Software Lock</h2>
-    <p style="margin:0 0 18px;font-size:13px;color:#475569;">Access sathi 4-digit PIN taka</p>
+    <p style="margin:0 0 18px;font-size:13px;color:#475569;">Enter your PIN to access</p>
 
     <input
       id="rcaPinInput"
@@ -204,7 +199,6 @@
   </div>
 </div>
 
-
 <header class="no-print">
   <div class="brand">
     <div class="brand-logo-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" width="68" height="40" role="img" aria-label="RESEARCH COMPUTER ACADEMY Logo">
@@ -234,8 +228,6 @@
 </header>
 
 <div class="container no-print">
-
-
   <div class="tabs">
     <button class="tab active" onclick="switchTab('students', this)">Students &amp; Fees</button>
     <button class="tab" onclick="switchTab('ledger', this)">Installment Ledger</button>
@@ -1133,7 +1125,6 @@
     a.href = URL.createObjectURL(blob);
     a.download = `RCA_Fees_Backup_${todayISO()}.json`;
     a.click();
-    const lbl = document.getElementById('lastBackupLbl'); if (lbl) lbl.textContent = `Last backup: ${new Date().toLocaleTimeString('en-IN')}`;
   }
 
   function importJSON(evt) {
@@ -1180,7 +1171,6 @@
     a.download = `RCA_Installment_Ledger_${todayISO()}.csv`;
     a.click();
   }
-
 
   // --- GOOGLE SHEETS CLOUD AUTO-SYNC ---
   const CLOUD_URL_KEY = 'rca_fees_cloud_url';
@@ -1236,12 +1226,7 @@
   async function pushToCloud(showAlert) {
     if (!cloudUrl) return;
     try {
-      const payload = {
-        action: 'save',
-        receiptSeq,
-        coursePresets,
-        students
-      };
+      const payload = { action: 'save', receiptSeq, coursePresets, students };
       const res = await fetch(cloudUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1307,7 +1292,7 @@
   <div class="modal" style="max-width:560px;">
     <h3>☁️ Google Sheets Free Cloud Auto-Sync</h3>
     <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
-      Tumchya Google Sheet madhla <b>Apps Script Web App URL</b> khali paste kara ani <b>Save &amp; Sync</b> daba. Tyamule data cloud var 100% free madhe automatic save rahil (JSON backup shivay).
+      Tumchya Google Sheet madhla <b>Apps Script Web App URL</b> khali paste kara ani <b>Save &amp; Sync</b> daba.
     </p>
     <div class="form-group full" style="margin-bottom:10px;">
       <label>Google Apps Script Web App URL</label>
@@ -1329,13 +1314,12 @@
   </div>
 </div>
 
-
 <!-- PIN Reset / Change Modal -->
 <div class="modal-bg no-print" id="pinSettingsModal">
   <div class="modal" style="max-width:440px;">
     <h3>Reset PIN</h3>
     <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
-      Verify your registered email address via OTP to set a new PIN.
+      Verify your registered email address via OTP to set a new PIN across all devices.
     </p>
     <div id="otpStep1">
       <div class="form-group full" style="margin-bottom:10px;">
@@ -1380,15 +1364,11 @@
 (function () {
   const DEFAULT_PIN = "2013";
   const REGISTERED_EMAIL = "researchcomputer2013@gmail.com";
-  const PIN_STORAGE_KEY = "rca_v7_app_pin";
+  const PIN_CACHE_KEY = "rca_v7_app_pin_cache";
   const SESSION_KEY = "rca_v7_unlocked_session";
   const CLOUD_URL_KEY = "rca_fees_cloud_url";
   const MAX_TRIES = 5;
   const LOCK_MS = 60 * 1000;
-
-  function getCurrentPin() {
-    return localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_PIN;
-  }
 
   function getCloudUrl() {
     return (localStorage.getItem(CLOUD_URL_KEY) || "").trim();
@@ -1401,9 +1381,7 @@
   const resetLinkBtn = document.getElementById("rcaResetLinkBtn");
 
   const pinModal = document.getElementById("pinSettingsModal");
-  if (pinModal) {
-    pinModal.style.zIndex = "1000000";
-  }
+  if (pinModal) pinModal.style.zIndex = "1000000";
 
   function setLocked(locked) {
     if (!lockEl) return;
@@ -1421,41 +1399,85 @@
     return Math.max(0, until - Date.now());
   }
 
-  function verifyPin() {
+  function recordFailedAttempt(customMsg) {
+    const fails = Number(localStorage.getItem("rca_pin_fails") || "0") + 1;
+    localStorage.setItem("rca_pin_fails", String(fails));
+    inputEl.value = "";
+    inputEl.focus();
+    msgEl.style.color = "#dc2626";
+    if (fails >= MAX_TRIES) {
+      localStorage.setItem("rca_pin_cooldown_until", String(Date.now() + LOCK_MS));
+      localStorage.setItem("rca_pin_fails", "0");
+      msgEl.textContent = "5 failed attempts. Locked for 1 minute.";
+    } else {
+      msgEl.textContent = customMsg || `Invalid PIN (${fails}/${MAX_TRIES} attempts).`;
+    }
+  }
+
+  async function verifyPin() {
     const rem = getCooldownRemaining();
     if (rem > 0) {
       msgEl.style.color = "#dc2626";
       msgEl.textContent = `Too many failed attempts. Wait ${Math.ceil(rem / 1000)} sec.`;
       return;
     }
+
     const entered = (inputEl.value || "").trim();
-    if (entered === getCurrentPin()) {
-      localStorage.removeItem("rca_pin_fails");
-      localStorage.removeItem("rca_pin_cooldown_until");
-      sessionStorage.setItem(SESSION_KEY, "1");
-      msgEl.textContent = "";
-      setLocked(false);
-    } else {
-      const fails = Number(localStorage.getItem("rca_pin_fails") || "0") + 1;
-      localStorage.setItem("rca_pin_fails", String(fails));
-      inputEl.value = "";
-      inputEl.focus();
-      if (fails >= MAX_TRIES) {
-        localStorage.setItem("rca_pin_cooldown_until", String(Date.now() + LOCK_MS));
-        localStorage.setItem("rca_pin_fails", "0");
-        msgEl.style.color = "#dc2626";
-        msgEl.textContent = "5 failed attempts. Locked for 1 minute.";
-      } else {
-        msgEl.style.color = "#dc2626";
-        msgEl.textContent = `Invalid PIN (${fails}/${MAX_TRIES} attempts).`;
+    if (!entered) {
+      msgEl.style.color = "#dc2626";
+      msgEl.textContent = "Please enter your PIN.";
+      return;
+    }
+
+    const url = getCloudUrl();
+    btnEl.disabled = true;
+    btnEl.textContent = "Verifying...";
+    msgEl.style.color = "#0369a1";
+    msgEl.textContent = "Checking PIN...";
+
+    try {
+      if (url && url.startsWith("https://script.google.com/")) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "verify_pin", pin: entered })
+        });
+        const data = await res.json();
+        if (data && data.status === "ok" && data.valid === true) {
+          localStorage.setItem(PIN_CACHE_KEY, entered);
+          localStorage.removeItem("rca_pin_fails");
+          localStorage.removeItem("rca_pin_cooldown_until");
+          sessionStorage.setItem(SESSION_KEY, "1");
+          msgEl.textContent = "";
+          setLocked(false);
+          return;
+        }
+        recordFailedAttempt("Invalid PIN.");
+        return;
       }
+
+      // Offline / no cloud URL fallback
+      const cached = localStorage.getItem(PIN_CACHE_KEY) || DEFAULT_PIN;
+      if (entered === cached) {
+        localStorage.removeItem("rca_pin_fails");
+        localStorage.removeItem("rca_pin_cooldown_until");
+        sessionStorage.setItem(SESSION_KEY, "1");
+        msgEl.textContent = "";
+        setLocked(false);
+      } else {
+        recordFailedAttempt("Invalid PIN.");
+      }
+    } catch (err) {
+      msgEl.style.color = "#dc2626";
+      msgEl.textContent = "Network error verifying PIN. Check Cloud Sync URL.";
+    } finally {
+      btnEl.disabled = false;
+      btnEl.textContent = "Unlock Software";
     }
   }
 
   if (resetLinkBtn) {
-    resetLinkBtn.addEventListener("click", () => {
-      window.openPinSettingsModal();
-    });
+    resetLinkBtn.addEventListener("click", () => window.openPinSettingsModal());
   }
 
   if (sessionStorage.getItem(SESSION_KEY) === "1") {
@@ -1509,10 +1531,7 @@
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "send_otp",
-          email: REGISTERED_EMAIL
-        })
+        body: JSON.stringify({ action: "send_otp", email: REGISTERED_EMAIL })
       });
       const data = await res.json();
       if (data && data.status === "ok") {
@@ -1539,6 +1558,11 @@
     const msg = document.getElementById("pinSettingsMsg");
     const url = getCloudUrl();
 
+    if (!url || !url.startsWith("https://script.google.com/")) {
+      msg.style.color = "#dc2626";
+      msg.textContent = "Google Apps Script URL is not connected.";
+      return;
+    }
     if (!/^\d{6}$/.test(enteredOtp)) {
       msg.style.color = "#dc2626";
       msg.textContent = "Please enter the valid 6-digit OTP.";
@@ -1558,7 +1582,7 @@
     const verifyBtn = document.getElementById("verifyOtpBtn");
     if (verifyBtn) { verifyBtn.disabled = true; verifyBtn.textContent = "Verifying..."; }
     msg.style.color = "#0369a1";
-    msg.textContent = "Verifying OTP...";
+    msg.textContent = "Verifying OTP & updating cloud PIN...";
 
     try {
       const res = await fetch(url, {
@@ -1567,16 +1591,17 @@
         body: JSON.stringify({
           action: "verify_otp",
           email: REGISTERED_EMAIL,
-          otp: enteredOtp
+          otp: enteredOtp,
+          newPin: newPin
         })
       });
       const data = await res.json();
       if (data && data.status === "ok") {
-        localStorage.setItem(PIN_STORAGE_KEY, newPin);
+        localStorage.setItem(PIN_CACHE_KEY, newPin);
         localStorage.removeItem("rca_pin_fails");
         localStorage.removeItem("rca_pin_cooldown_until");
         msg.style.color = "#16a34a";
-        msg.textContent = "PIN reset successfully. You can now unlock with your new PIN.";
+        msg.textContent = "PIN reset across all devices. Unlock with your new PIN.";
         setTimeout(() => {
           closeModal("pinSettingsModal");
           if (lockEl && lockEl.style.display !== "none" && inputEl) {
