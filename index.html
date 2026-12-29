@@ -23,7 +23,7 @@
       --gray-bg: #e2e8f0;
       --gray: #475569;
     }
-    - { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
 
     header {
@@ -385,7 +385,7 @@
       position: absolute; left: 6.2%; right: 6.2%; top: 32.8%; bottom: 20.5%;
       display: flex; align-items: center; justify-content: center; margin: 0;
     }
-    .rca-cert-center { width: 100%; max-width: 72%; text-align: center; padding: 0 10px; margin: 0 auto; }
+    .rca-cert-center { width: 100%; max-width: 70%; text-align: center; padding: 0 10px; margin: 0 auto; }
     .rca-cert-script { font-family: 'Brush Script MT', 'Segoe Script', Georgia, cursive; font-size: 23px; color: #475569; margin: 6px 0; }
     .rca-cert-name {
       font-family: Georgia, 'Times New Roman', serif;
@@ -402,7 +402,7 @@
     .rca-cert-topics { font-size: 12px; color: #334155; line-height: 1.55; max-width: 600px; margin: 0 auto; font-family: 'Segoe UI', system-ui, sans-serif; }
     .rca-cert-side {
       position: absolute; right: 0; top: 50%; transform: translateY(-50%);
-      width: 106px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+      width: 118px; display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
     .rca-cert-photo {
       width: 90px; height: 110px; border: 1.8px solid #26303c; background: #fff; padding: 2px;
@@ -411,8 +411,8 @@
     }
     .rca-cert-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .rca-cert-qr-box { text-align: center; font-family: 'Segoe UI', system-ui, sans-serif; }
-    .rca-cert-qr-frame { width: 68px; height: 68px; border: 1px solid #cbd5e1; background: #fff; padding: 3px; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
-    .rca-cert-qr-frame img, .rca-cert-qr-frame canvas { width: 60px !important; height: 60px !important; display: block; }
+    .rca-cert-qr-frame { width: 96px; height: 96px; border: 1px solid #e2e8f0; background: #ffffff; padding: 6px; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-sizing: border-box; }
+    .rca-cert-qr-frame img, .rca-cert-qr-frame canvas { width: 84px !important; height: 84px !important; display: block; image-rendering: pixelated; }
     .rca-cert-qr-lbl { font-size: 9.5px; color: #475569; margin-top: 3px; font-weight: 700; letter-spacing: 0.3px; }
     .rca-cert-bottom {
       position: absolute; left: 6.2%; right: 6.2%; bottom: 5.0%;
@@ -526,7 +526,7 @@
       <img data-rca-logo="true" src="" alt="Research Computer Academy Logo" style="height:44px;width:auto;object-fit:contain;display:block;" />
     </div>
     <div>
-      <h1>RESEARCH COMPUTER ACADEMY <span style="font-size:12px; background:#ea580c; padding:2px 7px; border-radius:6px; vertical-align:middle;">v9.8 CLOUD</span> <span id="rcaRoleBadge" style="display:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle;margin-left:4px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;">👑 Admin</span></h1>
+      <h1>RESEARCH COMPUTER ACADEMY <span style="font-size:12px; background:#ea580c; padding:2px 7px; border-radius:6px; vertical-align:middle;">v10.0 CLOUD</span> <span id="rcaRoleBadge" style="display:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle;margin-left:4px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;">👑 Admin</span></h1>
       <p>KETKALE NAGAR, LANE NO.3, NEAR MANERE HIGH SCHOOL, ICH. &nbsp;|&nbsp; Contact: 7385135231 / 8855878864</p>
     </div>
   </div>
@@ -4875,7 +4875,12 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `RCA_Attendance_${todayISO()}.csv`; a.click();
   }
 
-  const RCA_VERIFY_BASE_URL = 'https://rca-verify.pages.dev/?id=';
+  const RCA_VERIFY_BASE_URL = 'https://script.google.com/macros/s/AKfycbwVk3eorAMQ_nCr8fdF8Q5FhkkibTXIYzr6D4KkL1GBvwZoJdzKGihGwb5tnhl1R0il/exec?action=verify&id=';
+  function getVerifyBaseUrl() {
+    const base = (typeof getCloudUrl === 'function' ? getCloudUrl() : '') || (localStorage.getItem('rca_fees_cloud_url') || '') || 'https://script.google.com/macros/s/AKfycbwVk3eorAMQ_nCr8fdF8Q5FhkkibTXIYzr6D4KkL1GBvwZoJdzKGihGwb5tnhl1R0il/exec';
+    const clean = String(base).trim().replace(/\/+$/, '');
+    return clean + (clean.includes('?') ? '&' : '?') + 'action=verify&id=';
+  }
   const DEFAULT_COURSE_TOPICS = {
     'DOA': 'Computer Fundamentals • Windows OS • MS Word • MS Excel • MS PowerPoint • Internet & Email • Marathi/English Typing',
     'CCC': 'Introduction to Computer • Operating System • Word Processing • Spreadsheet • Presentation • Internet & WWW • Digital Financial Services',
@@ -5550,7 +5555,7 @@
 
       const grade = s.certGrade || 'A+';
       const printCount = Number(s.certPrintCount) || 0;
-      const verifyUrl = s.certNo ? (RCA_VERIFY_BASE_URL + encodeURIComponent(s.certNo)) : '';
+      const verifyUrl = s.certNo ? (getVerifyBaseUrl() + encodeURIComponent(s.certNo)) : '';
       const waNum = sanitizeWhatsAppNumber(s.mobile);
       const waMsg = encodeURIComponent(`Hello ${s.name || 'Student'} (${s.studentNo}), your ${s.course} certificate${s.certNo ? ' (' + s.certNo + ')' : ''} is ready at RESEARCH COMPUTER ACADEMY, Ichalkaranji. Please collect it during office hours!${verifyUrl ? '\nVerify: ' + verifyUrl : ''}`);
       const waBtn = waNum && (st === 'ready' || st === 'issued') ? `<a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${waNum}?text=${waMsg}" title="WhatsApp Alert">WA</a>` : '';
@@ -5600,7 +5605,7 @@
     const headers = ['CERT NO','STUDENT NO','STUDENT NAME','COURSE','DURATION','GRADE','ISSUE DATE','STATUS','PRINT COUNT','VERIFY URL'];
     let csv = headers.map(q).join(',') + '\n';
     [...manualCertificates, ...students.filter(s => s.certIssued)].forEach(s => {
-      const url = s.certNo ? (RCA_VERIFY_BASE_URL + encodeURIComponent(s.certNo)) : '';
+      const url = s.certNo ? (getVerifyBaseUrl() + encodeURIComponent(s.certNo)) : '';
       csv += [
         s.certNo || '', s.studentNo || '', s.name || '', s.course || '',
         getCourseDurationMonths(s) + ' Months', s.certGrade || 'A+',
@@ -5687,7 +5692,7 @@
       }
     }
 
-    const verifyUrl = certNo && certNo !== '-' ? (RCA_VERIFY_BASE_URL + encodeURIComponent(certNo)) : 'https://rca-verify.pages.dev/';
+    const verifyUrl = certNo && certNo !== '-' ? (getVerifyBaseUrl() + encodeURIComponent(certNo)) : getVerifyBaseUrl().replace('&id=', '');
     const linkEl = document.getElementById('certModalVerifyLink');
     if (linkEl) linkEl.href = verifyUrl;
     const urlRow = document.getElementById('csVerifyUrlRow');
@@ -5701,9 +5706,21 @@
     if (qrBox) {
       qrBox.innerHTML = '';
       if (typeof QRCode !== 'undefined') {
-        new QRCode(qrBox, { text: verifyUrl, width: 60, height: 60, colorDark: '#26303c', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        const tmpQr = document.createElement('div');
+        new QRCode(tmpQr, { text: verifyUrl, width: 240, height: 240, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        const cvs = tmpQr.querySelector('canvas');
+        const tmpImg = tmpQr.querySelector('img');
+        if (cvs && cvs.toDataURL) {
+          const img = document.createElement('img');
+          img.src = cvs.toDataURL('image/png');
+          img.alt = 'Verify QR';
+          qrBox.appendChild(img);
+        } else if (tmpImg && tmpImg.src) {
+          tmpImg.alt = 'Verify QR';
+          qrBox.appendChild(tmpImg);
+        }
       } else {
-        qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(verifyUrl)}" alt="QR" />`;
+        qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=${encodeURIComponent(verifyUrl)}" alt="Verify QR" />`;
       }
     }
   }
@@ -5781,10 +5798,14 @@
     }
     incrementCertPrintCount();
     const waNum = s ? sanitizeWhatsAppNumber(s.mobile) : '';
-    const vUrl = s && s.certNo ? (RCA_VERIFY_BASE_URL + encodeURIComponent(s.certNo)) : '';
     if (s && waNum) {
-      const txt = encodeURIComponent(`Congratulations ${s.name}! Your ${s.course} certificate (${s.certNo}) from RESEARCH COMPUTER ACADEMY is ready.${vUrl ? ' Verify online: ' + vUrl : ''}`);
+      const txt = encodeURIComponent(`Congratulations ${s.name}! Your ${s.course} certificate (${s.certNo}) from RESEARCH COMPUTER ACADEMY is attached as PDF.`);
       window.open(`https://wa.me/${waNum}?text=${txt}`, '_blank');
+      if (typeof showToast === 'function') {
+        showToast('PDF downloaded! WhatsApp chat madhe downloaded PDF attach kara.');
+      } else {
+        alert('A4 Landscape Certificate PDF downloaded! WhatsApp chat madhe to PDF attach kara.');
+      }
     } else {
       alert('A4 Landscape Certificate PDF downloaded. Attach it manually in WhatsApp.');
     }
@@ -5800,10 +5821,27 @@
     w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8" /><title>RCA Certificate</title>
       <style>${styles}
         @page { size: A4 landscape; margin: 0; }
-        body { margin: 0; background: #fff; display: flex; align-items: center; justify-content: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .rca-cert-sheet { width: 297mm; height: 210mm; box-shadow: none; padding: 0; }
+        html, body { margin: 0; padding: 0; background: #fff; width: 297mm; height: 210mm; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { display: flex; align-items: center; justify-content: center; }
+        .rca-cert-sheet { width: 297mm !important; height: 210mm !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+        @media print {
+          html, body { width: 297mm !important; height: 210mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+          body * { visibility: visible !important; }
+          .rca-cert-sheet, .rca-cert-sheet * { visibility: visible !important; }
+          .rca-cert-sheet { position: static !important; width: 297mm !important; height: 210mm !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
       </style></head><body>${sheet.outerHTML}
-      <script>window.onload = function(){ window.print(); };<\/script>
+      <script>
+        window.onload = function(){
+          const imgs = Array.from(document.images);
+          const done = () => setTimeout(() => { window.focus(); window.print(); }, 250);
+          if (!imgs.length) return done();
+          let left = imgs.length;
+          const tick = () => { if (--left <= 0) done(); };
+          imgs.forEach(im => { if (im.complete) tick(); else { im.onload = tick; im.onerror = tick; } });
+          setTimeout(done, 1200);
+        };
+      <\/script>
     </body></html>`);
     w.document.close();
     incrementCertPrintCount();
