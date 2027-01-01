@@ -259,10 +259,25 @@
     .rpt-mini .val { font-size: 18px; font-weight: 800; color: var(--navy); margin-top: 3px; }
 
     @media print {
+      @page { size: A4 portrait; margin: 7mm; }
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
-      #printArea { position: fixed; left: 0; top: 0; width: 100%; padding: 16px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .receipt-watermark img { opacity: 0.11; }
+      #printArea {
+        position: fixed; left: 0; top: 0; width: 196mm; max-width: 100%;
+        height: auto; max-height: 140mm; padding: 0; margin: 0;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        box-sizing: border-box;
+      }
+      #printArea .receipt-box {
+        padding: 10px 14px; border-width: 1.5px; border-radius: 8px;
+        max-height: 136mm; overflow: hidden; box-sizing: border-box;
+      }
+      #printArea .receipt-hdr { padding-bottom: 6px; margin-bottom: 6px; }
+      #printArea .receipt-hdr h2 { font-size: 15px; }
+      #printArea .receipt-hdr .meta { font-size: 10px; line-height: 1.3; }
+      #printArea .receipt-row { padding: 3.5px 0; font-size: 11.5px; }
+      #printArea img[data-rca-stamp="true"] { width: 64px !important; height: 64px !important; margin-bottom: -4px !important; }
+      .receipt-watermark img { opacity: 0.10; max-width: 280px; }
       .no-print { display: none !important; }
     }
     .b-running { background: #e0f2fe; color: #0369a1; }
@@ -402,17 +417,17 @@
     .rca-cert-topics { font-size: 12px; color: #334155; line-height: 1.55; max-width: 600px; margin: 0 auto; font-family: 'Segoe UI', system-ui, sans-serif; }
     .rca-cert-side {
       position: absolute; right: 0; top: 50%; transform: translateY(-50%);
-      width: 118px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      width: 142px; display: flex; flex-direction: column; align-items: center; gap: 12px;
     }
     .rca-cert-photo {
-      width: 90px; height: 110px; border: 1.8px solid #26303c; background: #fff; padding: 2px;
+      width: 118px; height: 146px; border: 2px solid #26303c; background: #fff; padding: 0; overflow: hidden;
       display: flex; align-items: center; justify-content: center; font-size: 10px; color: #94a3b8; text-align: center;
       font-family: 'Segoe UI', system-ui, sans-serif;
     }
-    .rca-cert-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rca-cert-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
     .rca-cert-qr-box { text-align: center; font-family: 'Segoe UI', system-ui, sans-serif; }
-    .rca-cert-qr-frame { width: 96px; height: 96px; border: 1px solid #e2e8f0; background: #ffffff; padding: 6px; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-sizing: border-box; }
-    .rca-cert-qr-frame img, .rca-cert-qr-frame canvas { width: 84px !important; height: 84px !important; display: block; image-rendering: pixelated; }
+    .rca-cert-qr-frame { width: 138px; height: 138px; border: none; background: #ffffff; padding: 0; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-sizing: border-box; }
+    .rca-cert-qr-frame img, .rca-cert-qr-frame canvas { width: 138px !important; height: 138px !important; display: block; image-rendering: crisp-edges; image-rendering: pixelated; }
     .rca-cert-qr-lbl { font-size: 9.5px; color: #475569; margin-top: 3px; font-weight: 700; letter-spacing: 0.3px; }
     .rca-cert-bottom {
       position: absolute; left: 6.2%; right: 6.2%; bottom: 5.0%;
@@ -526,13 +541,12 @@
       <img data-rca-logo="true" src="" alt="Research Computer Academy Logo" style="height:44px;width:auto;object-fit:contain;display:block;" />
     </div>
     <div>
-      <h1>RESEARCH COMPUTER ACADEMY <span style="font-size:12px; background:#ea580c; padding:2px 7px; border-radius:6px; vertical-align:middle;">v10.0 CLOUD</span> <span id="rcaRoleBadge" style="display:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle;margin-left:4px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;">👑 Admin</span></h1>
+      <h1>RESEARCH COMPUTER ACADEMY <span style="font-size:12px; background:#ea580c; padding:2px 7px; border-radius:6px; vertical-align:middle;">v10.3 CLOUD</span> <span id="rcaRoleBadge" style="display:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle;margin-left:4px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;">👑 Admin</span></h1>
       <p>KETKALE NAGAR, LANE NO.3, NEAR MANERE HIGH SCHOOL, ICH. &nbsp;|&nbsp; Contact: 7385135231 / 8855878864</p>
     </div>
   </div>
   <div class="hdr-actions">
     <button type="button" class="btn btn-light" onclick="openAddModal()">+ Add Student</button>
-    <button type="button" class="btn btn-wa" onclick="openBulkModal()">💬 Bulk WhatsApp</button>
     <button type="button" class="btn btn-light" onclick="openCloudModal()" id="cloudSyncBtn" title="Google Sheets Cloud Sync">☁️ Cloud Sync: <span id="cloudStatusDot">OFF</span></button>
     <div class="hdr-tools-wrap">
       <button type="button" class="btn btn-light" id="hdrToolsBtn" onclick="toggleHdrToolsMenu(event)">⋯ Tools ▾</button>
@@ -585,7 +599,7 @@
   <div class="kpis" id="globalFeeKpis">
     <div class="kpi"><div class="kpi-lbl">Active Students</div><div class="kpi-val" id="kpiTotalStudents">0</div></div>
     <div class="kpi"><div class="kpi-lbl">Expected Fees (₹)</div><div class="kpi-val" id="kpiExpected">₹0</div></div>
-    <div class="kpi"><div class="kpi-lbl">Collected Fees (₹)</div><div class="kpi-val green" id="kpiCollected">₹0</div></div>
+    <div class="kpi"><div class="kpi-lbl">Collected Fees (₹)</div><div class="kpi-val green" id="kpiCollected">₹0</div><div id="kpiMismatchBadge" onclick="syncCollectedFromReceipts()" title="Click to sync Collected Fees with Receipts" style="display:none;margin-top:4px;font-size:10.5px;font-weight:700;color:#b45309;background:#fef3c7;border:1px solid #fcd34d;border-radius:999px;padding:2px 7px;cursor:pointer;line-height:1.3;"></div></div>
     <div class="kpi"><div class="kpi-lbl">Pending Fees (₹)</div><div class="kpi-val red" id="kpiPending">₹0</div></div>
     <div class="kpi"><div class="kpi-lbl">Due Today</div><div class="kpi-val" style="color:#ea580c;" id="kpiDueToday">0</div></div>
     <div class="kpi"><div class="kpi-lbl">Overdue Students</div><div class="kpi-val amber" id="kpiOverdue">0</div></div>
@@ -623,6 +637,8 @@
         <input type="checkbox" id="hideCompletedToggle" onchange="renderStudents()" /> Hide Completed
       </label>
       <button type="button" class="btn btn-outline btn-sm" onclick="clearStudentFilters()">Reset Filters</button>
+      <button type="button" class="btn btn-wa btn-sm" onclick="openBulkModal()" style="margin-left:auto;">💬 Bulk WhatsApp</button>
+      <button type="button" class="btn btn-outline btn-sm" style="color:#1e3a8a;border-color:#bfdbfe;background:#eff6ff;" title="One-click WhatsApp reminders for students due on the 10th" onclick="openBulkModal('due10th')">📅 10th Reminders</button>
     </div>
 
     <div class="table-wrap">
@@ -660,6 +676,11 @@
           <option value="Bank">Bank Transfer</option>
           <option value="Cheque">Cheque</option>
         </select>
+        <select id="ledgerStatusFilter" onchange="renderLedger()" title="Receipt Status">
+          <option value="all">All Receipts</option>
+          <option value="active">Active Only</option>
+          <option value="cancelled">Cancelled Only</option>
+        </select>
         <select id="ledgerRangeFilter" onchange="onLedgerRangeChange()">
           <option value="all">All Dates</option>
           <option value="today">Today (Aajcha Collection)</option>
@@ -669,7 +690,10 @@
         <input type="date" id="ledgerFromDate" onchange="onLedgerDateInput()" style="display:none;" />
         <input type="date" id="ledgerToDate" onchange="onLedgerDateInput()" style="display:none;" />
       </div>
-      <button class="btn btn-success btn-sm" onclick="exportLedgerCSV()">⬇ Export Ledger CSV</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-outline btn-sm admin-only" style="color:#dc2626;border-color:#fecaca;" onclick="syncCollectedFromReceipts()">🔄 Sync Collected = Receipts</button>
+        <button class="btn btn-success btn-sm" onclick="exportLedgerCSV()">⬇ Export Ledger CSV</button>
+      </div>
     </div>
     <div id="ledgerSummaryGrid" class="rpt-summary-grid"></div>
     <div class="table-wrap">
@@ -677,7 +701,7 @@
         <thead>
           <tr>
             <th>Receipt No.</th><th>Date</th><th>Student No.</th><th>Student Name</th>
-            <th>Course</th><th>Mode</th><th>Note / Ref</th><th class="num">Amount (₹)</th>
+            <th>Course</th><th>Mode</th><th>Note / Ref</th><th class="num">Amount (₹)</th><th style="text-align:center;">Actions</th>
           </tr>
         </thead>
         <tbody id="ledgerTableBody"></tbody>
@@ -756,15 +780,18 @@
       </div>
     </div>
 
-    <div class="subtabs">
+    <div class="subtabs" style="align-items:center;">
       <button type="button" class="subtab active" data-rtab="overview" onclick="switchReportSubTab('overview', this)">Overview</button>
-      <button type="button" class="subtab" data-rtab="plans" onclick="switchReportSubTab('plans', this)">One-Time vs Installment</button>
-      <button type="button" class="subtab" data-rtab="overdue" onclick="switchReportSubTab('overdue', this)">Pending &amp; Overdue Dues</button>
-      <button type="button" class="subtab" data-rtab="batches" onclick="switchReportSubTab('batches', this)">Batch-wise</button>
       <button type="button" class="subtab" data-rtab="modes" onclick="switchReportSubTab('modes', this)">Payment Modes</button>
-      <button type="button" class="subtab" data-rtab="series" onclick="switchReportSubTab('series', this)">D vs C Series &amp; CCC</button>
-      <button type="button" class="subtab" data-rtab="duration" onclick="switchReportSubTab('duration', this)">Course Duration &amp; Overdue</button>
-      <button type="button" class="subtab" data-rtab="course_status" onclick="switchReportSubTab('course_status', this)">Course Status</button>
+      <button type="button" class="subtab" data-rtab="overdue" onclick="switchReportSubTab('overdue', this)">Pending &amp; Overdue Dues</button>
+      <select id="rptMoreSelect" onchange="onRptMoreChange(this.value)" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12.5px;font-weight:700;color:#1e3a8a;background:#f8fafc;cursor:pointer;">
+        <option value="">More Reports ▾</option>
+        <option value="plans">One-Time vs Installment</option>
+        <option value="batches">Batch-wise</option>
+        <option value="series">D vs C Series &amp; CCC</option>
+        <option value="duration">Course Duration &amp; Overdue</option>
+        <option value="course_status">Course Status</option>
+      </select>
     </div>
 
     <div id="rptCenterSummary" class="rpt-summary-grid"></div>
@@ -1327,9 +1354,12 @@
           <label>Discount / Concession Reason (Optional)</label>
           <input type="text" id="formDiscountReason" placeholder="e.g. One-time rate allowed on installment / Sibling / Reference" />
         </div>
-        <div class="form-group">
-          <label>Paid Fees (₹) (Edit/Reset if wrong)</label>
-          <input type="number" id="formPaidFees" value="0" min="0" oninput="updateFormPendingPreview()" />
+        <input type="hidden" id="formPaidFees" value="0" />
+        <div class="form-group full" id="editFeesSummaryBox" style="display:none;">
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;">
+            <span>Paid so far: <b id="editFeesPaidText" style="color:#166534;">₹0</b> &nbsp;|&nbsp; Pending: <b id="editFeesPendingText" style="color:#991b1b;">₹0</b></span>
+            <span style="font-size:11px;color:#475569;">Use <b>₹ Pay</b> in the table to collect installments</span>
+          </div>
         </div>
         <div class="form-group full">
           <div class="live-pending-box">
@@ -1436,7 +1466,7 @@
           <option value="Cheque">Cheque</option>
         </select>
       </div>
-      <div class="form-group"><label>Next Due Date (Optional)</label><input type="date" id="payNextDue" /></div>
+      <div class="form-group"><div style="display:flex;justify-content:space-between;align-items:center;"><label style="margin:0;">Next Due Date (Optional)</label><button type="button" onclick="setPayNextDueToTenth()" style="font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:6px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e3a8a;cursor:pointer;">Next 10th</button></div><input type="date" id="payNextDue" style="margin-top:4px;" /></div>
       <div class="form-group"><label>Note / Transaction Ref</label><input type="text" id="payNote" placeholder="e.g. UPI ref / installment 1" /></div>
       <div class="form-group"><label>Update Total Fees (Optional)</label><input type="number" id="payTotalFees" min="0" /></div>
     </div>
@@ -1451,6 +1481,35 @@
   </div>
 </div>
 
+<!-- Edit Payment Modal (Admin Only) -->
+<div class="modal-bg no-print" id="editPaymentModal">
+  <div class="modal" style="max-width:480px;">
+    <h3>Edit Payment / Receipt Details</h3>
+    <p id="editPayInfo" style="font-size:13px; color:var(--muted); margin-top:0;"></p>
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:7px 10px;font-size:12px;color:#1e3a8a;margin-bottom:10px;">
+      Receipt No.: <b id="editPayReceiptNo">-</b> <span style="color:#475569;">(unchanged)</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Amount Received (₹) *</label><input type="number" id="editPayAmount" min="0" /></div>
+      <div class="form-group"><label>Payment Date</label><input type="date" id="editPayDate" /></div>
+      <div class="form-group">
+        <label>Payment Mode</label>
+        <select id="editPayMode">
+          <option value="Cash">Cash</option>
+          <option value="UPI">UPI (PhonePe/GPay)</option>
+          <option value="Bank">Bank Transfer</option>
+          <option value="Cheque">Cheque</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Note / Transaction Ref</label><input type="text" id="editPayNote" placeholder="e.g. UPI ref / installment note" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('editPaymentModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditedPayment()">Update Receipt &amp; Recalculate</button>
+    </div>
+  </div>
+</div>
+
 <!-- Bulk WhatsApp Modal -->
 <div class="modal-bg no-print" id="bulkModal">
   <div class="modal" style="max-width:620px;">
@@ -1461,6 +1520,7 @@
         <select id="bulkFilter" onchange="renderBulkList()">
           <option value="overdue">Overdue Students Only</option>
           <option value="duetoday">Fees Due Today</option>
+          <option value="due10th">Due on 10th (Pending Fees)</option>
           <option value="pending">Pending / Partial Fees</option>
           <option value="active">All Active Students</option>
           <option value="all">All Students</option>
@@ -1799,6 +1859,22 @@
     return `FY ${startYear}-${String(startYear + 1).slice(-2)}`;
   }
 
+  function getShortFY(iso) {
+    const src = iso || todayISO();
+    const parts = src.split('-');
+    const year = parseInt(parts[0], 10), month = parseInt(parts[1], 10);
+    const now = new Date();
+    const y = isNaN(year) ? now.getFullYear() : year;
+    const m = isNaN(month) ? (now.getMonth() + 1) : month;
+    const startYear = m >= 4 ? y : y - 1;
+    return `${String(startYear).slice(-2)}-${String(startYear + 1).slice(-2)}`;
+  }
+
+  function getActivePaidSum(payments) {
+    if (!Array.isArray(payments)) return 0;
+    return Math.max(0, payments.reduce((sum, p) => sum + (p && !p.cancelled ? (Number(p.amount) || 0) : 0), 0));
+  }
+
   function formatDisplayDate(iso) {
     if (!iso) return '-';
     const parts = iso.split('-');
@@ -2125,6 +2201,10 @@
     const pend = Math.max(0, tot - paid);
     const el = document.getElementById('formPendingPreview');
     if (el) el.textContent = '₹' + pend.toLocaleString('en-IN');
+    const ep = document.getElementById('editFeesPaidText');
+    const er = document.getElementById('editFeesPendingText');
+    if (ep) ep.textContent = '₹' + paid.toLocaleString('en-IN');
+    if (er) er.textContent = '₹' + pend.toLocaleString('en-IN');
   }
 
   function estimateBase64KB(dataUrl) {
@@ -2229,12 +2309,14 @@
     document.getElementById('formCourse').value = firstCourse;
     document.getElementById('formFeePlan').value = 'Installment';
     document.getElementById('formType').value = 'New';
-    document.getElementById('formDueDate').value = '';
+    document.getElementById('formDueDate').value = getNextTenthISO(document.getElementById('formDate').value || todayISO());
     if (document.getElementById('formDiscount')) document.getElementById('formDiscount').value = 0;
     if (document.getElementById('formDiscountReason')) document.getElementById('formDiscountReason').value = '';
     applyPresetFeeToForm();
     updateOneTimeRateButton();
     document.getElementById('formPaidFees').value = 0;
+    const efsAdd = document.getElementById('editFeesSummaryBox');
+    if (efsAdd) efsAdd.style.display = 'none';
     ['formPhotoFile','formSignFile','formThumbFile'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     draftMedia = { photo: '', sign: '', thumb: '' };
     renderMediaPreview('photo', '');
@@ -2285,6 +2367,8 @@
     document.getElementById('formTotalFees').value = s.totalFees || 0;
     updateOneTimeRateButton();
     document.getElementById('formPaidFees').value = s.paid || 0;
+    const efsEdit = document.getElementById('editFeesSummaryBox');
+    if (efsEdit) efsEdit.style.display = 'block';
     ['formPhotoFile','formSignFile','formThumbFile'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     draftMedia = { photo: s.photoData || '', sign: s.signData || '', thumb: s.thumbData || '' };
     renderMediaPreview('photo', draftMedia.photo);
@@ -2296,6 +2380,26 @@
   }
 
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function getNextReceiptNo(paymentDateIso) {
+    const targetFY = getShortFY(paymentDateIso || todayISO());
+    let maxSeq = 0;
+    (students || []).forEach(st => {
+      (st.payments || []).forEach(p => {
+        const rn = String((p && p.receiptNo) || '').trim();
+        if (!rn) return;
+        const fyMatch = rn.match(/^(?:ADJ-)?(\d{2}-\d{2})\/(\d+)$/i);
+        if (fyMatch && fyMatch[1] === targetFY) {
+          const n = parseInt(fyMatch[2], 10);
+          if (!isNaN(n) && n > maxSeq) maxSeq = n;
+        }
+      });
+    });
+    const nextNum = maxSeq + 1;
+    receiptSeq = nextNum + 1;
+    try { localStorage.setItem(RCPT_KEY, String(receiptSeq)); } catch (e) {}
+    return `${targetFY}/${String(nextNum).padStart(2, '0')}`;
+  }
 
   async function saveStudentForm() {
     const selectedCourseVal = document.getElementById('formCourse').value || Object.keys(coursePresets)[0] || 'DOA';
@@ -2362,40 +2466,35 @@
       thumbData: draftMedia.thumb || ''
     };
 
-    const editedPaid = Math.max(0, Number(document.getElementById('formPaidFees').value) || 0);
+    let savedId = null;
+    let currentPaidForToast = 0;
     if (existing) {
-      const prevPaid = Number(existing.paid) || 0;
       Object.assign(existing, payload);
       existing.updatedBy = (window.getRcaRole && window.getRcaRole() === 'staff') ? 'Staff' : 'Admin';
       existing.updatedAt = new Date().toISOString();
-      existing.paid = editedPaid;
-      if (editedPaid === 0 && (!Array.isArray(existing.payments) || existing.payments.length === 0)) {
-        existing.payments = [];
-      } else if (editedPaid !== prevPaid && Array.isArray(existing.payments) && existing.payments.length > 0) {
-        const sumTx = existing.payments.reduce((acc, p) => acc + (Number(p.amount) || 0), 0);
-        if (editedPaid === 0) existing.payments = [];
-        else if (sumTx !== editedPaid) {
-          existing.payments.push({
-            receiptNo: 'ADJ-' + (receiptSeq++),
-            date: todayISO(),
-            amount: editedPaid - sumTx,
-            mode: 'Adjust',
-            note: 'Manual Paid Adjustment'
-          });
-        }
+      existing.payments = Array.isArray(existing.payments) ? existing.payments : [];
+      if (existing.payments.length > 0) {
+        existing.paid = getActivePaidSum(existing.payments);
+      } else {
+        existing.paid = Math.max(0, Number(existing.paid) || 0);
       }
+      savedId = existing.id;
+      currentPaidForToast = existing.paid;
     } else {
       const nextId = students.reduce((m, s) => Math.max(m, s.id), 0) + 1;
       const roleLbl = (window.getRcaRole && window.getRcaRole() === 'staff') ? 'Staff' : 'Admin';
-      students.push({ id: nextId, ...payload, paid: editedPaid, payments: [], addedBy: roleLbl, createdAt: new Date().toISOString() });
+      students.push({ id: nextId, ...payload, paid: 0, payments: [], addedBy: roleLbl, createdAt: new Date().toISOString() });
+      savedId = nextId;
+      currentPaidForToast = 0;
     }
     closeModal('studentModal');
     saveAll();
     if (autoCompletedFromExam) {
-      const penNow = Math.max(0, (Number(payload.totalFees) || 0) - editedPaid);
+      const penNow = Math.max(0, (Number(payload.totalFees) || 0) - currentPaidForToast);
       const statusLabel = penNow === 0 ? 'Ready to Issue' : `Hold (Fees Due ₹${penNow.toLocaleString('en-IN')})`;
       showRcaToast(`🎓 ${payload.name || studentNo} — Exam Passed mule Course Completed jhala → Certificates (${statusLabel})`);
     }
+    // Fee collection is handled via ₹ Pay button in the Students table
   }
 
   function updateKPIs() {
@@ -2414,6 +2513,19 @@
     const dtEl = document.getElementById('kpiDueToday');
     if (dtEl) dtEl.textContent = dueTodayCount;
     document.getElementById('kpiOverdue').textContent = overdueCount;
+
+    const mmEl = document.getElementById('kpiMismatchBadge');
+    if (mmEl) {
+      const rcptTotal = active.reduce((acc, s) => acc + getActivePaidSum(s.payments), 0);
+      const mismatchCount = active.filter(s => Math.max(0, Number(s.paid) || 0) !== getActivePaidSum(s.payments)).length;
+      if (mismatchCount > 0 || collected !== rcptTotal) {
+        const diff = collected - rcptTotal;
+        mmEl.style.display = 'inline-block';
+        mmEl.textContent = `⚠ Mismatch (${mismatchCount}): ₹${Math.abs(diff).toLocaleString('en-IN')} • Sync`;
+      } else {
+        mmEl.style.display = 'none';
+      }
+    }
   }
 
   let studentSortKey = '';
@@ -2576,6 +2688,7 @@
   function renderLedger() {
     const q = (document.getElementById('ledgerSearch').value || '').toLowerCase().trim();
     const mf = document.getElementById('ledgerModeFilter').value;
+    const statusF = document.getElementById('ledgerStatusFilter')?.value || 'all';
     const range = document.getElementById('ledgerRangeFilter')?.value || 'all';
     const fromD = document.getElementById('ledgerFromDate')?.value || '';
     const toD = document.getElementById('ledgerToDate')?.value || '';
@@ -2583,7 +2696,7 @@
     const thisMonth = today.slice(0, 7);
 
     const allTx = [];
-    students.forEach(s => (s.payments || []).forEach(p => allTx.push({ ...p, studentNo: s.studentNo, studentName: s.name, course: s.course })));
+    students.forEach(s => (s.payments || []).forEach((p, idx) => allTx.push({ ...p, studentId: s.id, payIndex: idx, studentNo: s.studentNo, studentName: s.name, course: s.course })));
     allTx.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
     const filtered = allTx.filter(tx => {
@@ -2597,13 +2710,16 @@
         if (fromD && txDate < fromD) matchDate = false;
         if (toD && txDate > toD) matchDate = false;
       }
-      return matchQ && matchM && matchDate;
+      const matchStatus = statusF === 'all' || (statusF === 'active' && !tx.cancelled) || (statusF === 'cancelled' && !!tx.cancelled);
+      return matchQ && matchM && matchDate && matchStatus;
     });
 
-    const sumTotal = filtered.reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
-    const sumCash = filtered.filter(tx => tx.mode === 'Cash').reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
-    const sumUpi = filtered.filter(tx => tx.mode === 'UPI').reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
-    const sumBank = filtered.filter(tx => tx.mode === 'Bank' || tx.mode === 'Cheque').reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
+    const activeFiltered = filtered.filter(tx => !tx.cancelled);
+    const cancelledCount = filtered.filter(tx => !!tx.cancelled).length;
+    const sumTotal = activeFiltered.reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
+    const sumCash = activeFiltered.filter(tx => tx.mode === 'Cash').reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
+    const sumUpi = activeFiltered.filter(tx => tx.mode === 'UPI').reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
+    const sumBank = activeFiltered.filter(tx => tx.mode === 'Bank' || tx.mode === 'Cheque').reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
 
     const sumEl = document.getElementById('ledgerSummaryGrid');
     if (sumEl) {
@@ -2612,16 +2728,33 @@
         <div class="rpt-mini"><div class="lbl">Cash</div><div class="val">₹${sumCash.toLocaleString('en-IN')}</div></div>
         <div class="rpt-mini"><div class="lbl">UPI</div><div class="val" style="color:#0369a1;">₹${sumUpi.toLocaleString('en-IN')}</div></div>
         <div class="rpt-mini"><div class="lbl">Bank / Cheque</div><div class="val">₹${sumBank.toLocaleString('en-IN')}</div></div>
-        <div class="rpt-mini"><div class="lbl">Transactions</div><div class="val">${filtered.length}</div></div>
+        <div class="rpt-mini"><div class="lbl">Receipts${cancelledCount ? ` (${cancelledCount} Cancelled)` : ''}</div><div class="val">${activeFiltered.length}</div></div>
       `;
     }
 
     const tbody = document.getElementById('ledgerTableBody');
     if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:16px;">No installment payments found for selected filter.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:16px;">No installment payments found for selected filter.</td></tr>`;
       return;
     }
-    tbody.innerHTML = filtered.map(tx => `<tr><td><b>${tx.receiptNo}</b></td><td>${formatDisplayDate(tx.date)}</td><td>${tx.studentNo}</td><td>${tx.studentName}</td><td>${tx.course}</td><td><span class="badge b-old">${tx.mode}</span></td><td>${tx.note || '-'}</td><td class="num" style="color:var(--green);font-weight:700;">₹${Number(tx.amount).toLocaleString('en-IN')}</td></tr>`).join('');
+    tbody.innerHTML = filtered.map(tx => {
+      const safeRcpt = String(tx.receiptNo || '').replace(/'/g, "\\'");
+      const isCancelled = !!tx.cancelled;
+      const rowStyle = isCancelled ? 'style="background:#fef2f2;opacity:0.88;"' : '';
+      const rcptCell = isCancelled
+        ? `<b>${tx.receiptNo || '-'}</b> <span style="display:inline-block;font-size:10px;font-weight:800;color:#b91c1c;background:#fee2e2;border:1px solid #fca5a5;border-radius:4px;padding:1px 5px;margin-left:4px;">CANCELLED</span>`
+        : `<b>${tx.receiptNo || '-'}</b>`;
+      const noteCell = isCancelled
+        ? `<span style="color:#991b1b;">${tx.cancelReason ? `Reason: ${tx.cancelReason}` : 'Cancelled receipt'}</span>${tx.note ? ` <span style="color:#64748b;font-size:11px;">(${tx.note})</span>` : ''}`
+        : (tx.note || '-');
+      const amtCell = isCancelled
+        ? `<td class="num" style="color:#991b1b;font-weight:700;text-decoration:line-through;">₹${Number(tx.amount).toLocaleString('en-IN')}</td>`
+        : `<td class="num" style="color:${Number(tx.amount) < 0 ? '#dc2626' : 'var(--green)'};font-weight:700;">₹${Number(tx.amount).toLocaleString('en-IN')}</td>`;
+      const actionsCell = isCancelled
+        ? `<button type="button" class="btn btn-outline btn-sm" title="Print Cancelled Receipt" onclick="openReceipt(${tx.studentId}, '${safeRcpt}')">🖨 Print</button>`
+        : `<button type="button" class="btn btn-outline btn-sm" title="Print Receipt" onclick="openReceipt(${tx.studentId}, '${safeRcpt}')">🖨 Print</button> <button type="button" class="btn btn-outline btn-sm admin-only" style="color:#1e3a8a;border-color:#bfdbfe;" title="Edit Payment" onclick="openEditPaymentModal(${tx.studentId}, ${tx.payIndex})">✏ Edit</button> <button type="button" class="btn btn-outline btn-sm admin-only" style="color:#dc2626;border-color:#fecaca;" title="Cancel Receipt (Keeps sequence)" onclick="deletePaymentFromLedger(${tx.studentId}, ${tx.payIndex})">✕ Cancel</button>`;
+      return `<tr ${rowStyle}><td>${rcptCell}</td><td>${formatDisplayDate(tx.date)}</td><td>${tx.studentNo}</td><td>${tx.studentName}</td><td>${tx.course}</td><td><span class="badge b-old">${tx.mode || '-'}</span></td><td>${noteCell}</td>${amtCell}<td style="text-align:center;white-space:nowrap;">${actionsCell}</td></tr>`;
+    }).join('');
   }
 
   function setReportMode(mode) {
@@ -2724,7 +2857,7 @@
 
     const kpiBar = document.getElementById('globalFeeKpis');
     if (kpiBar) {
-      kpiBar.style.display = ['students', 'ledger', 'dashboard'].includes(targetPanel) ? 'grid' : 'none';
+      kpiBar.style.display = (targetPanel === 'students') ? 'grid' : 'none';
     }
 
     ['students','ledger','dashboard','reports','birthdays','inquiries','attendance','certificates','expenses','settings'].forEach(t => {
@@ -2748,24 +2881,168 @@
     document.getElementById('payAmount').value = pending > 0 ? pending : 0;
     document.getElementById('payDate').value = todayISO();
     document.getElementById('payMode').value = 'Cash';
-    document.getElementById('payNextDue').value = s.dueDate || '';
+    document.getElementById('payNextDue').value = getNextTenthISO(document.getElementById('payDate').value || todayISO());
     document.getElementById('payNote').value = '';
     document.getElementById('payTotalFees').value = s.totalFees || 0;
     const hEl = document.getElementById('studentPayHistory');
     hEl.innerHTML = (!s.payments || !s.payments.length)
       ? `<span style="color:var(--muted);">No installment history yet.</span>`
-      : s.payments.map((p, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #f1f5f9;"><span><b>${p.receiptNo}</b> • ${formatDisplayDate(p.date)} • ${p.mode}</span><span><b style="color:var(--green);">₹${Number(p.amount).toLocaleString('en-IN')}</b> <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" onclick="deletePayment(${s.id}, ${idx})">🗑</button></span></div>`).join('');
+      : s.payments.map((p, idx) => p.cancelled
+          ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #f1f5f9;background:#fef2f2;padding-left:4px;padding-right:4px;border-radius:4px;"><span><b>${p.receiptNo}</b> <span style="font-size:9.5px;font-weight:800;color:#b91c1c;background:#fee2e2;padding:1px 4px;border-radius:3px;">CANCELLED</span> • ${formatDisplayDate(p.date)} • ${p.mode}</span><span><b style="color:#991b1b;text-decoration:line-through;">₹${Number(p.amount).toLocaleString('en-IN')}</b> <button type="button" class="btn btn-outline btn-sm" title="Print Cancelled Receipt" onclick="openReceipt(${s.id}, '${String(p.receiptNo || '').replace(/'/g, "\\'")}')">🖨</button></span></div>`
+          : `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #f1f5f9;"><span><b>${p.receiptNo}</b> • ${formatDisplayDate(p.date)} • ${p.mode}</span><span><b style="color:${Number(p.amount) < 0 ? '#dc2626' : 'var(--green)'};">₹${Number(p.amount).toLocaleString('en-IN')}</b> <button type="button" class="btn btn-outline btn-sm" title="Print Receipt" onclick="openReceipt(${s.id}, '${String(p.receiptNo || '').replace(/'/g, "\\'")}')">🖨</button> <button type="button" class="btn btn-outline btn-sm admin-only" style="color:#1e3a8a;" title="Edit Payment" onclick="openEditPaymentModal(${s.id}, ${idx})">✏</button> <button type="button" class="btn btn-outline btn-sm admin-only" style="color:#dc2626;" title="Cancel Receipt" onclick="deletePayment(${s.id}, ${idx})">✕</button></span></div>`).join('');
     document.getElementById('payModal').classList.add('open');
   }
 
-  function deletePayment(studentId, index) {
-    if (window.getRcaRole && window.getRcaRole() === 'staff') { alert('Staff mode madhe Payment Delete allowed nahi. Admin login vapra.'); return; }
+  function getNextTenthISO(baseStr) {
+    const src = baseStr || todayISO();
+    const parts = src.split('-').map(Number);
+    let y = parts[0], m = parts[1];
+    if (!y || !m) {
+      const now = new Date();
+      y = now.getFullYear();
+      m = now.getMonth() + 1;
+    }
+    m += 1;
+    if (m > 12) { m = 1; y += 1; }
+    return `${y}-${String(m).padStart(2, '0')}-10`;
+  }
+
+  function setPayNextDueToTenth() {
+    const baseStr = document.getElementById('payDate')?.value || todayISO();
+    const el = document.getElementById('payNextDue');
+    if (el) el.value = getNextTenthISO(baseStr);
+  }
+
+  let activeEditPayRef = null;
+  function openEditPaymentModal(studentId, index) {
+    if (window.getRcaRole && window.getRcaRole() === 'staff') {
+      alert('Staff mode madhe Payment Edit allowed nahi. Admin login vapra.');
+      return;
+    }
     const s = students.find(x => x.id === studentId);
     if (!s || !Array.isArray(s.payments) || !s.payments[index]) return;
-    s.payments.splice(index, 1);
-    s.paid = s.payments.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const p = s.payments[index];
+    if (p.cancelled) { alert('Cancelled receipts cannot be edited.'); return; }
+    activeEditPayRef = { studentId, index };
+    document.getElementById('editPayInfo').textContent = `${s.studentNo} — ${s.name} (${s.course})`;
+    document.getElementById('editPayReceiptNo').textContent = p.receiptNo || '-';
+    document.getElementById('editPayAmount').value = Number(p.amount) || 0;
+    document.getElementById('editPayDate').value = p.date || todayISO();
+    document.getElementById('editPayMode').value = p.mode || 'Cash';
+    document.getElementById('editPayNote').value = p.note || '';
+    document.getElementById('editPaymentModal').classList.add('open');
+  }
+
+  function saveEditedPayment() {
+    if (!activeEditPayRef) return;
+    if (window.getRcaRole && window.getRcaRole() === 'staff') {
+      alert('Staff mode madhe Payment Edit allowed nahi. Admin login vapra.');
+      return;
+    }
+    const { studentId, index } = activeEditPayRef;
+    const s = students.find(x => x.id === studentId);
+    if (!s || !Array.isArray(s.payments) || !s.payments[index]) return;
+    const p = s.payments[index];
+    const newAmt = Number(document.getElementById('editPayAmount').value);
+    if (isNaN(newAmt) || newAmt < 0) { alert('Please enter a valid non-negative amount.'); return; }
+    p.amount = newAmt;
+    p.date = document.getElementById('editPayDate').value || todayISO();
+    p.mode = document.getElementById('editPayMode').value || 'Cash';
+    p.note = document.getElementById('editPayNote').value.trim();
+    p.editedBy = 'Admin';
+    p.editedAt = new Date().toISOString();
+    s.paid = getActivePaidSum(s.payments);
+    activeEditPayRef = null;
+    closeModal('editPaymentModal');
     saveAll();
+    updateKPIs();
+    if (typeof renderTable === 'function') renderTable();
+    if (typeof renderLedger === 'function') renderLedger();
+    if (typeof renderDashboard === 'function') renderDashboard();
+    if (document.getElementById('payModal')?.classList.contains('open') && activePayId === studentId) {
+      openPayModal(studentId);
+    }
+    if (typeof showRcaToast === 'function') {
+      showRcaToast(`✓ Receipt ${p.receiptNo || ''} updated (₹${newAmt.toLocaleString('en-IN')} • ${p.mode})`);
+    }
+  }
+
+  function syncCollectedFromReceipts() {
+    if (window.getRcaRole && window.getRcaRole() === 'staff') { alert('Staff mode madhe he action allowed nahi. Admin login vapra.'); return; }
+    let changedCount = 0;
+    let oldTotal = 0;
+    let newTotal = 0;
+    students.forEach(s => {
+      const curPaid = Math.max(0, Number(s.paid) || 0);
+      const rcptSum = getActivePaidSum(s.payments);
+      if (s.type !== 'Cancel') {
+        oldTotal += curPaid;
+        newTotal += rcptSum;
+      }
+      if (curPaid !== rcptSum) changedCount++;
+    });
+    if (changedCount === 0) {
+      alert('Saglya students che Collected Fees already receipts sobat 100% matched ahet! (Total: ₹' + newTotal.toLocaleString('en-IN') + ')');
+      return;
+    }
+    const msg = `⚠️ ${changedCount} student(s) che Paid/Collected Fees receipts sobat match hot nahit (old manual/imported Paid entries).\n\nCollected Fees change hoil:\n₹${oldTotal.toLocaleString('en-IN')}  →  ₹${newTotal.toLocaleString('en-IN')}\n\nReceipts pramane sagla update karaycha ka?`;
+    if (!confirm(msg)) return;
+    students.forEach(s => {
+      s.paid = getActivePaidSum(s.payments);
+    });
+    saveAll();
+    updateKPIs();
+    if (typeof renderTable === 'function') renderTable();
+    if (typeof renderLedger === 'function') renderLedger();
+    if (typeof renderDashboard === 'function') renderDashboard();
+    if (typeof showRcaToast === 'function') {
+      showRcaToast(`✓ Collected Fees synced to Receipts: ₹${newTotal.toLocaleString('en-IN')}`);
+    } else {
+      alert(`Collected Fees updated to ₹${newTotal.toLocaleString('en-IN')}!`);
+    }
+  }
+
+  function deletePayment(studentId, index) {
+    if (window.getRcaRole && window.getRcaRole() === 'staff') { alert('Receipt cancellation is not allowed in Staff mode. Please use Admin login.'); return; }
+    const s = students.find(x => x.id === studentId);
+    if (!s || !Array.isArray(s.payments) || !s.payments[index]) return;
+    const p = s.payments[index];
+    if (p.cancelled) { alert('This receipt is already cancelled.'); return; }
+    const reason = prompt(`Cancel receipt ${p.receiptNo || ''} (₹${Number(p.amount || 0).toLocaleString('en-IN')}) for ${s.name}?\n\nThe receipt will stay in the Ledger as CANCELLED to preserve sequence, and will be excluded from fee totals.\n\nEnter reason (optional):`, 'Wrong entry');
+    if (reason === null) return;
+    p.cancelled = true;
+    p.cancelReason = reason.trim() || 'Cancelled by Admin';
+    p.cancelledAt = new Date().toISOString();
+    p.cancelledBy = 'Admin';
+    s.paid = getActivePaidSum(s.payments);
+    saveAll();
+    updateKPIs();
+    if (typeof renderTable === 'function') renderTable();
+    if (typeof renderLedger === 'function') renderLedger();
+    if (typeof renderDashboard === 'function') renderDashboard();
+    if (typeof showRcaToast === 'function') showRcaToast(`Receipt ${p.receiptNo || ''} marked CANCELLED (sequence preserved).`);
     openPayModal(studentId);
+  }
+
+  function deletePaymentFromLedger(studentId, index) {
+    if (window.getRcaRole && window.getRcaRole() === 'staff') { alert('Receipt cancellation is not allowed in Staff mode. Please use Admin login.'); return; }
+    const s = students.find(x => x.id === studentId);
+    if (!s || !Array.isArray(s.payments) || !s.payments[index]) return;
+    const p = s.payments[index];
+    if (p.cancelled) { alert('This receipt is already cancelled.'); return; }
+    const reason = prompt(`Cancel receipt ${p.receiptNo || ''} (₹${Number(p.amount || 0).toLocaleString('en-IN')}) for ${s.name}?\n\nThe receipt will stay in the Ledger as CANCELLED to preserve sequence, and will be excluded from fee totals.\n\nEnter reason (optional):`, 'Wrong entry');
+    if (reason === null) return;
+    p.cancelled = true;
+    p.cancelReason = reason.trim() || 'Cancelled by Admin';
+    p.cancelledAt = new Date().toISOString();
+    p.cancelledBy = 'Admin';
+    s.paid = getActivePaidSum(s.payments);
+    saveAll();
+    updateKPIs();
+    if (typeof renderTable === 'function') renderTable();
+    if (typeof renderLedger === 'function') renderLedger();
+    if (typeof renderDashboard === 'function') renderDashboard();
+    if (typeof showRcaToast === 'function') showRcaToast(`Receipt ${p.receiptNo || ''} marked CANCELLED (sequence preserved).`);
   }
 
   function openDeleteStudentModal(id) {
@@ -2823,10 +3100,10 @@
     if (nextDue) s.dueDate = nextDue;
     let rcptNo = '';
     if (amt > 0) {
-      rcptNo = 'RCA-' + receiptSeq++;
+      rcptNo = getNextReceiptNo(pDate);
       s.payments = s.payments || [];
       s.payments.push({ receiptNo: rcptNo, date: pDate, amount: amt, mode: pMode, note: pNote, collectedBy: (window.getRcaRole && window.getRcaRole() === 'staff') ? 'Staff' : 'Admin' });
-      s.paid = (Number(s.paid)||0) + amt;
+      s.paid = getActivePaidSum(s.payments);
     }
     closeModal('payModal');
     saveAll();
@@ -2840,10 +3117,23 @@
     const fy = getFinancialYear(s.admissionDate);
     const lastTx = latestRcptNo ? (s.payments||[]).find(p => p.receiptNo === latestRcptNo) : (s.payments||[]).slice(-1)[0];
     document.getElementById('receiptDetails').innerHTML = `
+      ${lastTx && lastTx.cancelled ? `<div style="background:#fee2e2;border:1.5px solid #dc2626;color:#991b1b;border-radius:8px;padding:7px 10px;margin-bottom:8px;text-align:center;font-weight:800;letter-spacing:0.5px;font-size:13px;">CANCELLED RECEIPT${lastTx.cancelReason ? `<div style="font-size:11px;font-weight:600;margin-top:2px;">Reason: ${lastTx.cancelReason}</div>` : ''}</div>` : ''}
       ${lastTx ? `<div class="receipt-row"><span>Receipt No.:</span><b>${lastTx.receiptNo}${lastTx.collectedBy ? ` <span style="font-size:10.5px;color:#475569;font-weight:600;">(by ${lastTx.collectedBy})</span>` : ''}</b></div>` : ''}
       <div class="receipt-row"><span>Student No.:</span><b>${s.studentNo} (${fy})</b></div>
       <div class="receipt-row"><span>Student Name:</span><b>${s.name}</b></div>
       <div class="receipt-row"><span>Course / Plan / Batch:</span><b>${s.course} — ${s.feePlan || 'Installment'} (${normalizeBatchTime(s.batch)})</b></div>
+      ${lastTx ? `
+      <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:8px 10px;margin:8px 0;">
+        <div class="receipt-row" style="border-bottom:1px dashed #bbf7d0;padding:3px 0;">
+          <span style="font-weight:700;color:#166534;">Amount Received (This Installment):</span>
+          <b style="font-size:15px;color:#15803d;">₹${Number(lastTx.amount || 0).toLocaleString('en-IN')}</b>
+        </div>
+        <div class="receipt-row" style="border-bottom:none;padding:2px 0;font-size:12px;">
+          <span>Date: <b>${formatDisplayDate(lastTx.date)}</b></span>
+          <span>Mode: <b>${lastTx.mode || 'Cash'}</b></span>
+        </div>
+        ${lastTx.note ? `<div style="font-size:11.5px;color:#334155;padding-top:2px;">Note / Ref: <b>${lastTx.note}</b></div>` : ''}
+      </div>` : ''}
       ${Number(s.discount) > 0 ? `<div class="receipt-row"><span>Course Fee (Before Discount):</span><b>₹${(Number(s.totalFees) + Number(s.discount)).toLocaleString('en-IN')}</b></div><div class="receipt-row"><span>Discount / Scholarship${s.discountReason ? ` (${s.discountReason})` : ''}:</span><b style="color:#0369a1;">− ₹${Number(s.discount).toLocaleString('en-IN')}</b></div>` : ''}
       <div class="receipt-row"><span>${Number(s.discount) > 0 ? 'Final Payable Fees:' : 'Total Fees:'}</span><b>₹${Number(s.totalFees).toLocaleString('en-IN')}</b></div>
       <div class="receipt-row"><span>Total Paid:</span><b style="color:#166534;">₹${Number(s.paid).toLocaleString('en-IN')}</b></div>
@@ -2858,7 +3148,8 @@
     const waBtn = document.getElementById('receiptWaBtn');
     const waNum = sanitizeWhatsAppNumber(s.mobile);
     if (waBtn && waNum) {
-      const txt = encodeURIComponent(`Receipt from RESEARCH COMPUTER ACADEMY: ${s.name} (${s.studentNo}), Course: ${s.course}, Paid: ₹${Number(s.paid).toLocaleString('en-IN')}, Pending: ₹${pending.toLocaleString('en-IN')}.`);
+      const txPart = lastTx ? `Receipt: ${lastTx.receiptNo}, Received: ₹${Number(lastTx.amount || 0).toLocaleString('en-IN')} (${lastTx.mode || 'Cash'}, ${formatDisplayDate(lastTx.date)}), ` : '';
+      const txt = encodeURIComponent(`Receipt from RESEARCH COMPUTER ACADEMY: ${s.name} (${s.studentNo}), Course: ${s.course}, ${txPart}Total Paid: ₹${Number(s.paid).toLocaleString('en-IN')}, Pending: ₹${pending.toLocaleString('en-IN')}.`);
       waBtn.href = `https://wa.me/${waNum}?text=${txt}`;
       waBtn.style.display = 'inline-flex';
     } else if (waBtn) {
@@ -2878,7 +3169,19 @@
     if (bMr) bMr.classList.toggle('active', bulkLang === 'mr');
     applyBulkTemplate();
   }
-  function openBulkModal() { applyBulkTemplate(); document.getElementById('bulkModal').classList.add('open'); }
+  function isDueOn10th(s) {
+    if (!s || s.type === 'Cancel') return false;
+    const pending = (Number(s.totalFees) || 0) - (Number(s.paid) || 0);
+    return pending > 0 && typeof s.dueDate === 'string' && s.dueDate.endsWith('-10');
+  }
+  function openBulkModal(defaultFilter) {
+    if (defaultFilter) {
+      const bf = document.getElementById('bulkFilter');
+      if (bf) bf.value = defaultFilter;
+    }
+    applyBulkTemplate();
+    document.getElementById('bulkModal').classList.add('open');
+  }
   function applyBulkTemplate() {
     const t = document.getElementById('bulkTemplate').value;
     const box = document.getElementById('bulkMessage');
@@ -2902,6 +3205,7 @@
       filter === 'all'
       || (filter === 'active' && s.type !== 'Cancel')
       || (filter === 'duetoday' && isDueToday(s))
+      || (filter === 'due10th' && isDueOn10th(s))
       || (filter === 'overdue' && isOverdue(s))
       || (filter === 'pending' && s.type !== 'Cancel' && ((Number(s.totalFees)||0) - (Number(s.paid)||0)) > 0)
     ));
@@ -3115,9 +3419,13 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `RCA_Students_${todayISO()}.csv`; a.click();
   }
   function exportLedgerCSV() {
-    let csv = 'RECEIPT,DATE,NO,NAME,COURSE,MODE,AMOUNT\n';
-    students.forEach(s => (s.payments||[]).forEach(p => { csv += `"${p.receiptNo}","${p.date}","${s.studentNo}","${s.name}","${s.course}","${p.mode}",${p.amount}\n`; }));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `RCA_Ledger_${todayISO()}.csv`; a.click();
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    let csv = 'RECEIPT,DATE,NO,NAME,COURSE,MODE,AMOUNT,STATUS,NOTE,CANCEL_REASON\n';
+    students.forEach(s => (s.payments||[]).forEach(p => {
+      const status = p.cancelled ? 'Cancelled' : 'Active';
+      csv += `${q(p.receiptNo)},${q(p.date)},${q(s.studentNo)},${q(s.name)},${q(s.course)},${q(p.mode)},${Number(p.amount)||0},${q(status)},${q(p.note||'')},${q(p.cancelReason||'')}\n`;
+    }));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `RCA_Ledger_${todayISO()}.csv`; a.click();
   }
 
   // Cloud Sync
@@ -3348,8 +3656,16 @@
     renderReportsCenter();
   }
 
+  function onRptMoreChange(val) {
+    if (!val) return;
+    switchReportSubTab(val, null);
+  }
   function switchReportSubTab(tab, btnEl) {
     activeReportSubTab = tab;
+    const moreSel = document.getElementById('rptMoreSelect');
+    if (moreSel) {
+      moreSel.value = ['plans','batches','series','duration','course_status'].includes(tab) ? tab : '';
+    }
     document.querySelectorAll('.subtab[data-rtab]').forEach(b => b.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
     else {
@@ -3556,6 +3872,7 @@
       students.forEach(s => {
         if (!allowedIds.has(s.id)) return;
         (s.payments || []).forEach(p => {
+          if (p.cancelled) return;
           const m = p.mode || 'Other';
           if (!byMode[m]) byMode[m] = { tx: 0, amt: 0 };
           byMode[m].tx++;
@@ -3727,13 +4044,22 @@
     const box = document.querySelector('#receiptModal .receipt-box');
     if (!box || typeof html2canvas === 'undefined' || !window.jspdf) return null;
     const canvas = await html2canvas(box, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
-    const pxW = canvas.width;
-    const pxH = canvas.height;
-    const ptW = Math.round(pxW * 0.75);
-    const ptH = Math.round(pxH * 0.75);
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ orientation: ptW > ptH ? 'l' : 'p', unit: 'pt', format: [ptW, ptH] });
-    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, ptW, ptH);
+    // Half of A4 = A5 Landscape (210mm x 148mm)
+    const pdf = new jsPDF({ orientation: 'l', unit: 'mm', format: 'a5' });
+    const pageW = 210, pageH = 148, margin = 7;
+    const maxW = pageW - margin * 2;
+    const maxH = pageH - margin * 2;
+    const ratio = canvas.width / canvas.height;
+    let drawW = maxW;
+    let drawH = drawW / ratio;
+    if (drawH > maxH) {
+      drawH = maxH;
+      drawW = drawH * ratio;
+    }
+    const offsetX = (pageW - drawW) / 2;
+    const offsetY = margin;
+    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', offsetX, offsetY, drawW, drawH);
     return pdf.output('blob');
   }
 
@@ -4875,11 +5201,11 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `RCA_Attendance_${todayISO()}.csv`; a.click();
   }
 
-  const RCA_VERIFY_BASE_URL = 'https://script.google.com/macros/s/AKfycbwVk3eorAMQ_nCr8fdF8Q5FhkkibTXIYzr6D4KkL1GBvwZoJdzKGihGwb5tnhl1R0il/exec?action=verify&id=';
+  const RCA_VERIFY_BASE_URL = 'https://script.google.com/macros/s/AKfycbwVk3eorAMQ_nCr8fdF8Q5FhkkibTXIYzr6D4KkL1GBvwZoJdzKGihGwb5tnhl1R0il/exec?id=';
   function getVerifyBaseUrl() {
     const base = (typeof getCloudUrl === 'function' ? getCloudUrl() : '') || (localStorage.getItem('rca_fees_cloud_url') || '') || 'https://script.google.com/macros/s/AKfycbwVk3eorAMQ_nCr8fdF8Q5FhkkibTXIYzr6D4KkL1GBvwZoJdzKGihGwb5tnhl1R0il/exec';
     const clean = String(base).trim().replace(/\/+$/, '');
-    return clean + (clean.includes('?') ? '&' : '?') + 'action=verify&id=';
+    return clean + (clean.includes('?') ? '&' : '?') + 'id=';
   }
   const DEFAULT_COURSE_TOPICS = {
     'DOA': 'Computer Fundamentals • Windows OS • MS Word • MS Excel • MS PowerPoint • Internet & Email • Marathi/English Typing',
@@ -5692,7 +6018,7 @@
       }
     }
 
-    const verifyUrl = certNo && certNo !== '-' ? (getVerifyBaseUrl() + encodeURIComponent(certNo)) : getVerifyBaseUrl().replace('&id=', '');
+    const verifyUrl = certNo && certNo !== '-' ? (getVerifyBaseUrl() + encodeURIComponent(certNo)) : getVerifyBaseUrl().replace(/[?&]id=$/, '?action=verify');
     const linkEl = document.getElementById('certModalVerifyLink');
     if (linkEl) linkEl.href = verifyUrl;
     const urlRow = document.getElementById('csVerifyUrlRow');
@@ -5707,12 +6033,21 @@
       qrBox.innerHTML = '';
       if (typeof QRCode !== 'undefined') {
         const tmpQr = document.createElement('div');
-        new QRCode(tmpQr, { text: verifyUrl, width: 240, height: 240, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        new QRCode(tmpQr, { text: verifyUrl, width: 360, height: 360, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
         const cvs = tmpQr.querySelector('canvas');
         const tmpImg = tmpQr.querySelector('img');
         if (cvs && cvs.toDataURL) {
+          const pad = 36;
+          const outCvs = document.createElement('canvas');
+          outCvs.width = cvs.width + pad * 2;
+          outCvs.height = cvs.height + pad * 2;
+          const ctx = outCvs.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, outCvs.width, outCvs.height);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(cvs, pad, pad);
           const img = document.createElement('img');
-          img.src = cvs.toDataURL('image/png');
+          img.src = outCvs.toDataURL('image/png');
           img.alt = 'Verify QR';
           qrBox.appendChild(img);
         } else if (tmpImg && tmpImg.src) {
@@ -5720,7 +6055,7 @@
           qrBox.appendChild(tmpImg);
         }
       } else {
-        qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=${encodeURIComponent(verifyUrl)}" alt="Verify QR" />`;
+        qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&ecc=L&margin=24&data=${encodeURIComponent(verifyUrl)}" alt="Verify QR" />`;
       }
     }
   }
@@ -5904,6 +6239,7 @@
     students.forEach(s => {
       if (Array.isArray(s.payments) && s.payments.length > 0) {
         s.payments.forEach(p => {
+          if (p.cancelled) return;
           if (!mf || (p.date || '').slice(0, 7) === mf) totalCol += Number(p.amount) || 0;
         });
       } else if (!mf && s.type !== 'Cancel') {
